@@ -639,6 +639,9 @@ def hook_kos(o, betik, veri):
 
 @sinama
 def kanca_reddi_kuyruga(o):
+    # Suzgec sinanan depodan gelsin; yoksa kanca kurulu ~/TenetBrain'e duser, kurulu olmayan makinede sinama yaniltir
+    os.makedirs(os.path.join(o.kok, "araclar"), exist_ok=True)
+    shutil.copy(os.path.join(DEPO, "araclar", "tenetbrain_ortak.py"), os.path.join(o.kok, "araclar"))
     c, sure = hook_kos(o, "tenetbrain-denetim.py", {"tool_name": "mcp__ccd_session__start_session", "cwd": "/x",
                                                "tool_input": {"title": "X · TALIMAT Opus", "prompt": "p"}})
     assert "deny" in c, "baslikta model adi reddedilmedi: " + c

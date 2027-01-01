@@ -36,7 +36,8 @@ def kos(kanca, veri, ortam=None):
     p = subprocess.run(["/usr/bin/python3", kanca], input=json.dumps(veri), capture_output=True, text=True, env=env)
     if not p.stdout.strip():
         return "izin"
-    return "ret" if json.loads(p.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny" else "izin"
+    # butce uyarisi yalniz additionalContext tasir (karar yok): izin sayilir
+    return "ret" if json.loads(p.stdout)["hookSpecificOutput"].get("permissionDecision") == "deny" else "izin"
 
 
 def ajan(**g):

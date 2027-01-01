@@ -106,7 +106,7 @@ def kurulum_denetle(yol, neden):
     ist = istisnalar()
     if ist is None or ad in ist or kurulu(kok):
         return
-    reddet("'" + ad + "' projesinde TenetBrain kurulu degil (" + neden + "). Once tenetbrain becerisini calistir (Skill: tenetbrain; kullanicinin /tenetbrain yazmasi gerekmez); eski v3 kurulumuysa TALIMAT'a sor. Kurulmadan urun "
+    reddet("'" + ad + "' projesinde TenetBrain kurulu degil (" + neden + "). Once ~/TenetBrain/paket/kur.sh <proje_koku> --uygula ile kur; eski v3 kurulumuysa TALIMAT'a sor. Kurulmadan urun "
            "kodu yazilmaz, Codex'e yazma isi verilmez.")
 
 
