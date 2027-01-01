@@ -70,6 +70,10 @@ bash paket/testler/hepsini-kos.sh
 - Belgelerde geçen Codex ve Gemini yardımcı sunucusu (`codex_calistir`, `codex_incele`, `gemini_calistir`) bu depoda yoktur.
 - Kod içi açıklamalar ve çıktılar Türkçedir.
 
+## Teşekkür
+
+Bazı işlevlerin fikri AvenoxBeyin projesinden geldi; buradaki karşılıkları ayrıca yazıldı.
+
 ## Lisans
 
-Henüz seçilmedi. Lisans dosyası eklenene kadar bütün hakları saklıdır.
+Copyright 2026-2027 Tenet katkıcıları. [Apache License 2.0](LICENSE) ile yayımlanır.
