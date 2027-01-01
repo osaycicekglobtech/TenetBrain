@@ -1,0 +1,13 @@
+.env*
+*.pem
+*.key
+*.token
+.DS_Store
+__pycache__/
+yedekler/
+acik-kaynak/hata-kuyrugu.tsv
+panel/uretilen/
+gelen/*
+!gelen/.gitkeep
+sohbetler/*
+!sohbetler/.gitignore

@@ -1,0 +1,55 @@
+{
+  "project_name": "Proje_Adi",
+  "platform": "Web_FullStack | iOS_Swift | Embedded_C | Desktop_App | Game",
+  "limits": {
+    "max_parallel_heavy_jobs": 2,
+    "max_load_1m": 25
+  },
+  "commands": {
+    "install": "npm ci --prefer-offline",
+    "build": "npm run build",
+    "lint": "npm run lint",
+    "typecheck": "npm run typecheck",
+    "unit_test": "npx vitest run",
+    "integration_test": "npm run test:e2e",
+    "stress_test": "npm run test:stress",
+    "secret_scan": "gitleaks git --no-banner --redact --log-opts=\"$TABAN_SHA..$TESLIM_SHA\""
+  },
+  "required_commands": ["build", "lint", "typecheck", "unit_test"],
+  "required_integration_commands": ["unit_test", "integration_test", "stress_test"],
+  "required_commands_yaprak": ["lint"],
+  "required_integration_commands_yaprak": ["unit_test"],
+  "install_inputs": ["package.json", "package-lock.json"],
+  "clean_env": [],
+  "env_error_patterns": [],
+  "protected_paths": [
+    "sozlesme/",
+    "tests/",
+    "manifest.json",
+    "kapi.sh",
+    "entegrasyon.sh",
+    "durum_yaz.sh",
+    "is_agaci.sh",
+    "aktif-moduller.txt"
+  ],
+  "modules": {
+    "M01_AUTH": {
+      "risk": "kritik",
+      "contract_version": "S-v1.0",
+      "depends_on": [],
+      "allowed_files": ["src/auth/login.ts", "src/auth/session.ts"],
+      "test_file": "tests/M01_AUTH.test.ts",
+      "hidden_test_file": "M01_AUTH.hidden.test.ts",
+      "stress_threshold": "100 paralel oturum isteginde 0 yaris hatasi, p95 < 200ms"
+    },
+    "M02_UI_CARD": {
+      "risk": "normal",
+      "contract_version": "S-v1.0",
+      "depends_on": ["M01_AUTH"],
+      "allowed_files": ["src/components/card/"],
+      "test_file": "tests/M02_UI_CARD.test.ts",
+      "hidden_test_file": "",
+      "stress_threshold": "NOT_REQUIRED"
+    }
+  }
+}

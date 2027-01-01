@@ -1,0 +1,6 @@
+.calisma/
+testler/raporlar/
+.DS_Store
+.env*
+*.pem
+*.key

@@ -1,0 +1,16 @@
+{
+  "_aciklama": "F4: ~/.claude/settings.json icindeki hooks.UserPromptSubmit dizisine eklenecek parca (TALIMAT ekler). Kanca 0,5 sn altinda, hata ile cikmaz.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 $HOME/Tenet/araclar/kanca_ara.py",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

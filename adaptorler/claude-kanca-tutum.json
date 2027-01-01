@@ -1,0 +1,28 @@
+{
+  "_aciklama": "F5: ~/.claude/settings.json hooks dizilerine eklenecek parca (TALIMAT ekler). PreToolUse: Read buyuk dosya reddi (T3) ve Agent/start_session butce reddi (T9, yalniz onbellek okur); Stop: sayac onbellegini ayrik surecte tazeler. Kanca 1 sn altinda, hata ile cikmaz. Butce reddi ayrica tenet-denetim.py ve alt-ajan-denetim.py icinden de cagrilir (F5 madde 3); ikisi birden kuruluysa ret ayni iletiyle iki kez gelebilir, zarari yok.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Agent|Task|mcp__ccd_session__start_session",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 $HOME/Tenet/araclar/kanca_tutum.py",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 $HOME/Tenet/araclar/kanca_tutum.py",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

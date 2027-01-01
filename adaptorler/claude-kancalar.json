@@ -1,0 +1,39 @@
+{
+  "_aciklama": "Tenet F3: ~/.claude/settings.json 'hooks' altina EKLENECEK parca (mevcut kancalar korunur). Canli kaydi TALIMAT yapar.",
+  "hooks": {
+    "PreCompact": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$HOME/Tenet/araclar/kanca_sureklilik.py\" claude",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$HOME/Tenet/araclar/kanca_sureklilik.py\" claude",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/usr/bin/python3 \"$HOME/Tenet/araclar/kanca_sureklilik.py\" claude",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

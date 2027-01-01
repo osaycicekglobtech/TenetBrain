@@ -1,0 +1,5 @@
+kanit/
+.kapi/
+durum.tsv
+.durum.lock
+.entegrasyon.lock

@@ -1,0 +1,10 @@
+# Tenet
+kanit/
+.kapi/
+durum.tsv
+.durum.lock
+.entegrasyon.lock
+.env*
+*.pem
+*.key
+.tenet/makbuz/

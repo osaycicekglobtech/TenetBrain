@@ -1,0 +1,13 @@
+{
+ "butce": {
+  "kip": "uyari",
+  "kip_aciklama": "uyari: ret yok; ret: yalniz bu ayarla acilir. Degerleri 'sayac.py butce --oneri --yaz' doldurur.",
+  "proje_gunluk": {}
+ },
+ "tutum": {
+  "bosluk_sn": 3600,
+  "okuma_siniri_bayt": 262144,
+  "tavan_oran": 0.8,
+  "uyanma_yazma": 500000
+ }
+}

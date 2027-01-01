@@ -1,0 +1,75 @@
+# Tenet
+
+Birden çok yapay zekâ kodlama aracını (Claude Code, Codex, Antigravity, Gemini) aynı kurallarla, aynı iş kaydıyla ve ölçülü token harcamasıyla çalıştıran yerel bir düzen. Sunucu yok, bağımlılık yok: Python 3.9 standart kütüphanesi ve bash.
+
+> Durum: erken sürüm. macOS üzerinde tek kişinin günlük kullanımından çıkarıldı; Linux ve Windows denenmedi.
+
+## Ne yapar
+
+| Parça | İş |
+|---|---|
+| `TENET.md`, `kurallar/`, `bilgi/` | Kural kartı tek yerde durur; `tenet.py esitle` her aracın kendi dosyasına üretir |
+| `araclar/kanca_ara.py`, `ara.py` | Soruya uyan kuralı açılışta değil, gerektiğinde getirir |
+| `araclar/sureklilik.py` | Oturum bitince makbuz yazar; başka araçta `devral` ile iş sürer |
+| `araclar/sayac.py` | Token kullanımını proje ve role göre ölçer, bütçe uyarısı verir |
+| `araclar/panel.py` | Görev, oturum ve kullanım için tek sayfalık yerel panel |
+| `araclar/yakala.py`, `gorev.py`, `iz.py` | Kaynak saklama, görev ve açık konu kaydı |
+| `kancalar/` | Claude Code `PreToolUse` kancaları (bkz. [GUVENLIK.md](GUVENLIK.md)) |
+| `paket/` | Projeye kurulan iş yürütme düzeni: dal başına ağaç, model kullanmayan kapı, kanıtlı entegrasyon |
+
+## Kurulum
+
+Depoyu `~/Tenet` olarak klonlayın; yollar buna göre yazılıdır (`TENET_KOK` ile değişir).
+
+```bash
+/usr/bin/python3 ~/Tenet/araclar/tenet.py esitle --kuru
+```
+
+```bash
+/usr/bin/python3 ~/Tenet/araclar/tenet.py esitle
+```
+
+`esitle`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` ve `~/.gemini/config/GEMINI.md` dosyalarına yazar. Önce mevcut dosyalarınızı yedekleyin ve kuru koşunun çıktısını okuyun.
+
+Kancalar ayrı ve isteğe bağlıdır:
+
+1. `tenet.py kanca kur`, `kancalar/` içindekileri `~/.claude/hooks/` altına kopyalar; `settings.json` dosyanıza dokunmaz.
+2. `adaptorler/claude-kanca*.json` içindeki parçaları `~/.claude/settings.json` dosyasına elle ekleyin.
+
+Projeye kurulum (`--uygula` olmadan yalnız planı gösterir):
+
+```bash
+~/Tenet/paket/kur.sh <proje_koku>
+```
+
+## Ayarlar
+
+| Değişken | Varsayılan | Ne |
+|---|---|---|
+| `TENET_KOK` | `~/Tenet` | Veri ve kural kökü |
+| `TENET_PROJELER` | `~/Projects` | Kancanın proje saydığı klasör |
+| `TENET_HUKUK_KOK` | örnek yol | Hiçbir araca açılmayacak özel arşiv |
+| `TENET_GITHUB_ORG` | `ornek-hesap` | `kur.sh --github` için hesap; kendinizinkini verin |
+| `TENET_YEDEK_KOK` | bulut klasöründe `TENET-YEDEKLERI` | `tenet.py yedekle` hedefi |
+
+Özel arşiv süzgeci hukuk bürosu kullanımından gelir: hukuk içerikli metin kayda, panele ve makbuza girmez. Başka bir alan için `araclar/tenet_ortak.py` içindeki `HUKUK_DESENLERI` ve `HUKUK_ICERIK_DESENLERI` listelerini değiştirin.
+
+## Sınamalar
+
+```bash
+bash testler/hepsini-kos.sh
+```
+
+```bash
+bash paket/testler/hepsini-kos.sh
+```
+
+## Sınırlar
+
+- Kancalar yanlışlıkları yakalar; kötü niyetli bir sürece karşı güvenlik sınırı değildir.
+- Belgelerde geçen Codex ve Gemini yardımcı sunucusu (`codex_calistir`, `codex_incele`, `gemini_calistir`) bu depoda yoktur.
+- Kod içi açıklamalar ve çıktılar Türkçedir.
+
+## Lisans
+
+Henüz seçilmedi. Lisans dosyası eklenene kadar bütün hakları saklıdır.

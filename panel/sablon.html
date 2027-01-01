@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenet paneli</title>
+<meta name="claude:search" content="Dört yapay zeka aracının ortak durum paneli. Bugünkü token kullanımı, son yedi günün çubukları, her aracın son işi, açık sohbetlerin bağlam doluluğu, projeler ve uyarılar tek sayfada. Gösterge masası ya da kontrol odası panosu gibi görünür.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: bir operatörün sabah baktığı gösterge masası, sakin ve yoğun
+   IDEA kontrol odası panosu: büyük ana gösterge, yanında ince durum şeritleri, alarm yalnız kırmızı
+   PICTURE bugünkü token göstergesi ve 7 günlük çubuk dizisi; yanında dört aracın son iş şeritleri
+   COLOUR çelik zemin, beyaz paneller, siyah mürekkep, alarm kırmızısı; gece #16191c
+   TYPE Inter Tight 600/700 başlık ve rakam, Inter metin
+   LAYOUT dizüstü: gösterge %40 + şeritler; altında uyarılar, sohbetler, token kırılımı, projeler, akış. Telefon: tek sütun */
+:root{color-scheme:light dark;--bg:#d5dbe0;--pn:#ffffff;--ink:#0d0f11;--mut:#4f5961;--line:#c3cbd2;--red:#d81e12;--bar:#0d0f11;--soft:#e9edf0;--ok:#2d6a3e}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#16191c;--pn:#1f2327;--ink:#eef1f3;--mut:#a3adb5;--line:#30363c;--red:#ff4a3d;--bar:#dfe4e8;--soft:#262b30;--ok:#6fcf8a}}
+:root[data-theme=dark]{--bg:#16191c;--pn:#1f2327;--ink:#eef1f3;--mut:#a3adb5;--line:#30363c;--red:#ff4a3d;--bar:#dfe4e8;--soft:#262b30;--ok:#6fcf8a}
+@supports (color:light-dark(#000,#fff)){:root{--bg:light-dark(#d5dbe0,#16191c);--pn:light-dark(#ffffff,#1f2327);--ink:light-dark(#0d0f11,#eef1f3);--mut:light-dark(#4f5961,#a3adb5);--line:light-dark(#c3cbd2,#30363c);--red:light-dark(#d81e12,#ff4a3d);--bar:light-dark(#0d0f11,#dfe4e8);--soft:light-dark(#e9edf0,#262b30);--ok:light-dark(#2d6a3e,#6fcf8a)}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:19px;margin:0 0 10px;line-height:1.2}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(3vw,16px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 24px;margin-bottom:18px}
+.top p{margin:4px 0 0;color:var(--mut)}
+.pn{background:var(--pn);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.first{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:14px;margin-bottom:14px}
+.gauge .num.big{font-size:clamp(40px,6vw,64px);line-height:1;margin:6px 0 2px;font-weight:700}
+.gauge .sub{color:var(--mut);font-size:14px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:16px 0 18px}
+.split div{border-top:1px solid var(--line);padding-top:6px}
+.split b{display:block;font:600 19px "Inter Tight",Inter,sans-serif;white-space:nowrap}
+.split span{color:var(--mut);font-size:13px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:130px}
+.week .c{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.week .b{background:var(--bar);border-radius:2px 2px 0 0;min-height:2px}
+.week .c.today .b{background:var(--red)}
+.week .c.yok .b{background:repeating-linear-gradient(45deg,var(--line) 0 4px,transparent 4px 8px);height:100%!important;opacity:.6}
+.week small{font-size:13px;color:var(--mut);margin-top:4px;white-space:nowrap}
+.week em{font-style:normal;font-size:13px;white-space:nowrap}
+.strips{display:grid;gap:10px;align-content:start}
+.strip{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;background:var(--pn);border:1px solid var(--line);border-radius:6px;padding:12px 16px}
+.strip .ad{font:700 17px "Inter Tight",Inter,sans-serif}
+.strip .oz{overflow-wrap:anywhere}
+.strip .zm{color:var(--mut);font-size:13px;white-space:nowrap;text-align:right}
+.strip .pr{grid-column:2/4;color:var(--mut);font-size:13px}
+.strip.bos .oz{color:var(--mut)}
+.strip.alarm{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.lim{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.lim b{color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.grid2>.pn{display:flex;flex-direction:column}
+ul.al{list-style:none;margin:0;padding:0}
+ul.al li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+ul.al li:first-child{border-top:0}
+.tag{font-size:13px;color:var(--mut)}
+li.yuksek .tag{color:var(--red);font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;text-align:left;color:var(--mut);font-size:13px;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.devir td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.meter{display:inline-block;width:64px;height:7px;background:var(--soft);border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--bar)}
+.meter.hot i{background:var(--red)}
+.rows .r{display:grid;grid-template-columns:8em minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:5px 0}
+.rows .t{height:12px;background:var(--soft);border-radius:2px;overflow:hidden}
+.rows .t i{display:block;height:100%;background:var(--bar)}
+.rows .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.note{color:var(--mut);font-size:13px;margin:10px 0 0}
+.proj{display:grid;gap:10px}
+.proj article{border-top:1px solid var(--line);padding-top:8px}
+.proj article:first-child{border-top:0;padding-top:0}
+.proj h3{font:600 16px "Inter Tight",Inter,sans-serif;margin:0}
+.proj p{margin:4px 0 0;overflow-wrap:anywhere}
+.feed td.zm{white-space:nowrap;color:var(--mut)}
+.feed td.ar{font-weight:600;white-space:nowrap}
+.mb{margin-bottom:14px}
+ul.gl{list-style:none;margin:0;padding:0}
+ul.gl li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+ul.gl li:first-child{border-top:0}
+ul.gl li.gec{box-shadow:inset 3px 0 0 var(--red);padding-left:10px}
+ul.gl .ust{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px;color:var(--mut)}
+ul.gl .ust b{color:var(--ink);font-weight:600}
+ul.gl li.gec .ust em{color:var(--red);font-style:normal;font-weight:600}
+ul.gl p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+@media(max-width:900px){.first,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.strip{grid-template-columns:minmax(0,1fr) auto}.strip .ad{grid-column:1/2}.strip .oz{grid-column:1/3}.strip .pr{grid-column:1/3}.rows .r{grid-template-columns:6em minmax(0,1fr) 5.5em}
+table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);text-align:left}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.week .b{transition:height .5s ease-out}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1 id="baslik">Tenet paneli</h1><p id="altbaslik">Veri yükleniyor</p></div>
+    <p id="uretim"></p>
+  </header>
+  <section class="first">
+    <div class="pn gauge">
+      <h2>Bugün Claude</h2>
+      <div class="num big" id="g-birim">0</div>
+      <div class="sub" id="g-alt"></div>
+      <div class="split" id="g-split"></div>
+      <h2>Son 7 gün, birim</h2>
+      <div class="week" id="hafta"></div>
+    </div>
+    <div class="strips" id="seritler"></div>
+  </section>
+  <section class="grid2">
+    <div class="pn"><h2 id="u-bas">Uyarılar</h2><ul class="al" id="uyarilar"></ul></div>
+    <div class="pn"><h2>Bugün projeye ve role göre</h2><div class="rows" id="proje-bar"></div><div class="rows" id="rol-bar" style="margin-top:12px"></div><p class="note" id="birim-not"></p></div>
+  </section>
+  <section class="pn mb">
+    <h2 id="s-bas">Sohbetler, son 24 saat</h2>
+    <div class="scroll"><table class="stack" id="sohbetler"><thead><tr><th>Başlık</th><th>Rol</th><th>Proje</th><th class="n">Boşta</th><th class="n">Mesaj</th><th>Bağlam</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="s-not"></p>
+  </section>
+  <section class="grid2">
+    <div class="pn"><h2>Projeler</h2><div class="proj" id="projeler"></div></div>
+    <div class="pn"><h2>Token ayrıntısı, bugün</h2><div class="scroll"><table id="token-tablo"><thead><tr><th>Kalem</th><th class="n">Ana</th><th class="n">Alt ajan</th><th class="n">Toplam</th></tr></thead><tbody></tbody></table></div><p class="note" id="codex-not"></p></div>
+  </section>
+  <section class="grid2">
+    <div class="pn"><h2 id="g-bas">Görevler</h2><ul class="gl" id="gorevler"></ul></div>
+    <div class="pn"><h2 id="k-bas">Projeler arası açık konular</h2><ul class="gl" id="konular"></ul></div>
+  </section>
+  <section class="pn mb">
+    <h2 id="i-bas">Sohbet izi, son 10</h2>
+    <div class="scroll"><table class="stack feed" id="izler"><thead><tr><th>Zaman</th><th>Araç</th><th>Proje</th><th>Başlık</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">Dosya değiştirmeyen karar sohbetleri; yalnız başlık gösterilir, hukuk girmez.</p>
+  </section>
+  <section class="pn">
+    <h2>Son işler, dört araç</h2>
+    <div class="scroll"><table class="stack feed" id="akis"><thead><tr><th>Zaman</th><th>Araç</th><th>Proje</th><th>Özet</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">Sohbet metni gösterilmez; hukuk işleri yalnız sayı olarak sayılır.</p>
+  </section>
+</div>
+<script>
+{
+const V = /*VERI*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AD = {claude:'Claude', codex:'Codex', agy:'Antigravity', gemini:'Gemini'};
+const kisa = n => { n = Number(n) || 0; const a = Math.abs(n);
+  if (a >= 1e9) return (n/1e9).toFixed(1).replace('.', ',') + ' mr';
+  if (a >= 1e6) return (n/1e6).toFixed(1).replace('.', ',') + ' mn';
+  if (a >= 1e3) return Math.round(n/1e3) + ' bin';
+  return String(n); };
+const tam = n => (Number(n) || 0).toLocaleString('tr-TR');
+const zaman = s => { if (!s) return ''; const d = new Date(s); if (isNaN(d)) return esc(s);
+  const bug = new Date(); const ayni = d.toDateString() === bug.toDateString();
+  const saat = d.toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'});
+  return ayni ? saat : d.toLocaleDateString('tr-TR', {day:'2-digit', month:'2-digit'}) + ' ' + saat; };
+const sure = dk => dk < 60 ? dk + ' dk' : dk < 1440 ? Math.floor(dk/60) + ' sa' : Math.floor(dk/1440) + ' gün';
+if (!V) { $('altbaslik').textContent = 'Gömülü veri yok: panel.py sayfa'; }
+else {
+  const T = V.token || {}; const C = T.claude || {}; const top = C.toplam || {};
+  $('uretim').textContent = 'Üretim ' + zaman(V.uretim) + (T.uretim ? ' · sayaç ' + zaman(T.uretim) : '');
+  const acikSoh = (V.sohbetler || []).filter(s => !s.arsiv).length;
+  const yuksek = (V.uyarilar || []).filter(u => u.duzey === 'yuksek').length;
+  $('altbaslik').textContent = (V.projeler||[]).length + ' proje, ' + acikSoh + ' etkin sohbet, ' + (yuksek ? yuksek + ' acil uyarı' : 'acil uyarı yok');
+  if (T.var) {
+    $('g-birim').innerHTML = esc(kisa(top.birim)) + ' <small style="font-size:.4em;color:var(--mut)">birim</small>';
+    $('g-alt').textContent = tam(top.istek) + ' istek · ' + tam(top.hata) + ' hata · tarih ' + T.tarih;
+    const sp = [['Okuma', top.okuma], ['Yazma 1 sa', top.yazma_1sa], ['Yazma 5 dk', top.yazma_5dk], ['Çıktı', top.cikti], ['Girdi', top.girdi]];
+    $('g-split').innerHTML = sp.map(([a, v]) => '<div><b>' + esc(kisa(v)) + '</b><span>' + esc(a) + '</span></div>').join('');
+  } else { $('g-birim').textContent = 'veri yok'; $('g-alt').textContent = 'Bugünün sayaç önbelleği yok'; }
+  const H = T.hafta || []; const mx = Math.max(1, ...H.map(h => h.claude.birim));
+  $('hafta').innerHTML = H.map((h, i) => { const son = i === H.length - 1; const p = Math.round(100 * h.claude.birim / mx);
+    const g = new Date(h.tarih + 'T12:00:00');
+    return '<div class="c' + (son ? ' today' : '') + (h.var ? '' : ' yok') + '" title="' + esc(h.tarih) + '"><em>' + (h.var ? esc(kisa(h.claude.birim)) : '') + '</em><div class="b" style="height:' + (h.var ? Math.max(2, p * .78) : 0) + '%"></div><small>' + esc(g.toLocaleDateString('tr-TR', {weekday:'short'})) + '</small></div>'; }).join('');
+  const L = V.codex_limit || {}; const S = V.arac_son || {};
+  const serit = a => { const s = S[a]; const alarm = a === 'codex' && L.durum === 'limitte';
+    let h = '<div class="strip' + (s ? '' : ' bos') + (alarm ? ' alarm' : '') + '"><span class="ad">' + AD[a] + '</span>';
+    h += s ? '<span class="oz">' + esc(s.ozet) + '</span><span class="zm">' + zaman(s.zaman) + '</span><span class="pr">' + esc(s.proje) + ' · ' + esc(s.tur) + '</span>'
+           : '<span class="oz">Son 7 günde kayıt yok</span><span class="zm"></span>';
+    if (a === 'codex') { const cx = T.codex || {};
+      h += '<div class="lim">' + (L.durum === 'limitte' ? '<b>Limitte</b>' : '<span>Limit: ' + esc(L.durum || 'bilinmiyor') + '</span>') +
+        (L.yenilenme ? '<span>yenilenme ' + zaman(L.yenilenme) + '</span>' : '') +
+        (L.kullanim && L.kullanim.yuzde != null ? '<span>son ölçüm %' + esc(L.kullanim.yuzde) + '</span>' : '') +
+        '<span>bugün ' + esc(kisa(cx.girdi)) + ' girdi, ' + esc(kisa(cx.cikti)) + ' çıktı, ' + esc(cx.oturum || 0) + ' oturum</span></div>'; }
+    if (a === 'agy') h += '<div class="lim"><span>Token: ' + esc((T.agy || {}).durum || 'kayıt yok') + '</span></div>';
+    return h + '</div>'; };
+  $('seritler').innerHTML = ['claude', 'codex', 'agy', 'gemini'].map(serit).join('');
+  const U = V.uyarilar || []; const sira = {yuksek:0, orta:1, dusuk:2};
+  $('u-bas').textContent = 'Uyarılar (' + U.length + ')';
+  $('uyarilar').innerHTML = U.length ? U.slice().sort((a, b) => sira[a.duzey] - sira[b.duzey]).map(u => '<li class="' + esc(u.duzey) + '"><span class="tag">' + esc(u.tur) + '</span><span>' + esc(u.metin) + '</span></li>').join('')
+    : '<li><span class="tag">temiz</span><span>Bekleyen uyarı yok</span></li>';
+  const bar = (obj, sinir) => { const e = Object.entries(obj || {}).sort((a, b) => b[1].birim - a[1].birim).slice(0, sinir);
+    const m = Math.max(1, ...e.map(x => x[1].birim));
+    return e.map(([k, v]) => '<div class="r"><span>' + esc(k) + '</span><span class="t"><i style="width:' + (100 * v.birim / m).toFixed(1) + '%"></i></span><span class="v">' + esc(kisa(v.birim)) + '</span></div>').join(''); };
+  $('proje-bar').innerHTML = bar(C.proje, 8) || '<p class="note">Veri yok</p>';
+  $('rol-bar').innerHTML = bar(C.rol, 6);
+  $('birim-not').textContent = 'Birim: ' + (T.birim_tanimi || 'girdi + 1,25 yazma 5 dk + 2 yazma 1 sa + 0,1 okuma + 5 çıktı') + '. Hukuk yalnız toplam olarak.';
+  const SO = V.sohbetler || [];
+  $('s-bas').textContent = 'Sohbetler, son 24 saat (' + SO.length + ')';
+  $('sohbetler').tBodies[0].innerHTML = SO.length ? SO.map(s => { const y = s.baglam_yuzde;
+    return '<tr class="' + (s.devir_uyari ? 'devir' : '') + '"><td data-l="Başlık">' + esc(s.baslik) + (s.arsiv ? ' <span class="tag">arşiv</span>' : '') + '</td><td data-l="Rol">' + esc(s.rol) + '</td><td data-l="Proje">' + esc(s.proje) + '</td><td class="n" data-l="Boşta">' + esc(sure(s.bosta_dk)) + '</td><td class="n" data-l="Mesaj">' + (s.mesaj == null ? '' : esc(s.mesaj)) + '</td><td data-l="Bağlam">' + (y == null ? '' : '<span class="meter' + (y >= 60 ? ' hot' : '') + '"><i style="width:' + Math.min(100, y) + '%"></i></span>%' + esc(y)) + '</td></tr>'; }).join('')
+    : '<tr><td colspan="6">Son 24 saatte etkin sohbet yok</td></tr>';
+  const HK = V.hukuk || {};
+  $('s-not').textContent = 'Hukuk: ' + (HK.sohbet || 0) + ' sohbet, ' + (HK.codex || 0) + ' Codex oturumu, ' + (HK.agy || 0) + ' Antigravity konuşması, yalnız sayı. Bağlam yüzdesi F3 sayacının son ölçümüdür.';
+  $('projeler').innerHTML = (V.projeler || []).map(p => '<article><h3>' + esc(p.ad) + '</h3><span class="tag">revizyon ' + esc(p.revizyon) + (p.durum_zaman ? ' · DURUM ' + zaman(p.durum_zaman) : '') + ' · son makbuz ' + (p.son_makbuz ? zaman(p.son_makbuz) : 'yok') + '</span><p>' + (p.durum ? esc(p.durum) : '<span class="tag">DURUM.md yok</span>') + '</p></article>').join('') +
+    (HK.proje ? '<p class="note">Hukuk projesi: ' + esc(HK.proje) + '</p>' : '');
+  const K = C.kaynak || {}; const ana = K.ana || {}; const alt = K.alt_ajan || {};
+  const kal = [['Girdi', 'girdi'], ['Çıktı', 'cikti'], ['Önbellek yazma 5 dk', 'yazma_5dk'], ['Önbellek yazma 1 sa', 'yazma_1sa'], ['Önbellek okuma', 'okuma'], ['İstek', 'istek'], ['Birim', 'birim']];
+  $('token-tablo').tBodies[0].innerHTML = T.var ? kal.map(([a, k]) => '<tr><td>' + a + '</td><td class="n">' + tam(ana[k]) + '</td><td class="n">' + tam(alt[k]) + '</td><td class="n">' + tam(top[k]) + '</td></tr>').join('') : '<tr><td colspan="4">Veri yok</td></tr>';
+  const HC = T.hafta_claude || {};
+  $('codex-not').textContent = '7 gün Claude: ' + kisa(HC.birim) + ' birim, ' + tam(HC.istek) + ' istek. Codex bugün: ' + tam((T.codex || {}).girdi) + ' girdi (' + tam((T.codex || {}).onbellekli_girdi) + ' önbellekli), ' + tam((T.codex || {}).cikti) + ' çıktı.';
+  const G = V.gorevler || {}; const GA = G.acik || [];
+  $('g-bas').textContent = 'Görevler (' + (G.acik_sayi || 0) + ' açık' + (G.geciken ? ', ' + G.geciken + ' geciken' : '') + ')';
+  $('gorevler').innerHTML = GA.length ? GA.map(g => '<li class="' + (g.gecikme ? 'gec' : '') + '"><span class="ust"><b>' + esc(g.proje) + '</b><span>' + esc(g.kimlik) + ' · ' + esc(g.durum) + '</span>' + (g.son_tarih ? '<span>son ' + esc(g.son_tarih) + '</span>' : '') + (g.sahip ? '<span>' + esc(g.sahip) + '</span>' : '') + (g.gecikme ? '<em>' + esc(g.gecikme) + '</em>' : '') + '</span>' + esc(g.baslik) + (g.siradaki ? '<p>Sıradaki: ' + esc(g.siradaki) + '</p>' : '') + '</li>').join('')
+    : '<li><span class="tag">Açık görev yok</span></li>';
+  const KO = V.konular || [];
+  $('k-bas').textContent = 'Projeler arası açık konular (' + KO.length + ')';
+  $('konular').innerHTML = KO.length ? KO.map(k => '<li><span class="ust"><b>' + esc(k.projeler || '-') + '</b><span>' + esc(k.tarih) + '</span></span>' + esc(k.konu) + (k.sonraki ? '<p>Sonraki: ' + esc(k.sonraki) + '</p>' : '') + '</li>').join('')
+    : '<li><span class="tag">Aktif konu yok</span></li>';
+  const IZ = V.sohbet_izi || [];
+  $('i-bas').textContent = 'Sohbet izi, son ' + IZ.length;
+  $('izler').tBodies[0].innerHTML = IZ.length ? IZ.map(i => '<tr><td class="zm" data-l="Zaman">' + esc(i.zaman) + '</td><td class="ar" data-l="Araç">' + esc(AD[i.arac] || i.arac) + '</td><td data-l="Proje">' + esc(i.proje) + '</td><td data-l="Başlık">' + esc(i.baslik) + '</td></tr>').join('') : '<tr><td colspan="4">Henüz iz yok</td></tr>';
+  const A = V.son_isler || [];
+  $('akis').tBodies[0].innerHTML = A.length ? A.map(i => '<tr><td class="zm" data-l="Zaman">' + zaman(i.zaman) + '</td><td class="ar" data-l="Araç">' + esc(AD[i.arac] || i.arac) + '</td><td data-l="Proje">' + esc(i.proje) + '</td><td data-l="Özet">' + esc(i.ozet) + '</td></tr>').join('') : '<tr><td colspan="4">Kayıt yok</td></tr>';
+}
+}
+</script>
+</body>
+</html>
