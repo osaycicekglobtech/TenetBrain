@@ -399,8 +399,8 @@ AGAC="$AGAC_YOL"
 [ "$(git -C "$AGAC" rev-parse HEAD)" = "$TESLIM_SHA" ] || hata_cik "Worktree SHA dogrulamasi basarisiz"
 
 # Ayni anda kosan dallar ayni test portunu paylasmasin: port calisma klasorunden turetilir (20000-39999)
-TENET_PORT="${TENET_PORT:-$((20000 + $(printf '%s' "$AGAC" | cksum | awk '{print $1}') % 20000))}"
-export TESLIM_SHA TABAN_SHA TENET_PORT
+TENETBRAIN_PORT="${TENETBRAIN_PORT:-$((20000 + $(printf '%s' "$AGAC" | cksum | awk '{print $1}') % 20000))}"
+export TESLIM_SHA TABAN_SHA TENETBRAIN_PORT
 REQ_LIST="$(mf required)"
 TAMAMLANAN_KOMUTLAR=","
 

@@ -1,7 +1,7 @@
 #!/usr/bin/python3
-"""F1 kanca sinamalari: alt-ajan-denetim.py ve tenet-denetim.py.
-Calistir: /usr/bin/python3 ~/Tenet/testler/kanca/test_kancalar.py
-Gercek kancalari alt surec olarak koşturur; oturum, proje ve kanca klasorleri TENET_* ortam degiskenleriyle
+"""F1 kanca sinamalari: alt-ajan-denetim.py ve tenetbrain-denetim.py.
+Calistir: /usr/bin/python3 ~/TenetBrain/testler/kanca/test_kancalar.py
+Gercek kancalari alt surec olarak koşturur; oturum, proje ve kanca klasorleri TENETBRAIN_* ortam degiskenleriyle
 gecici klasore yonlendirilir (HOME degismez)."""
 import json
 import os
@@ -12,9 +12,9 @@ import tempfile
 
 HOOKS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "kancalar")
 ALT = os.path.join(HOOKS, "alt-ajan-denetim.py")
-TEN = os.path.join(HOOKS, "tenet-denetim.py")
+TEN = os.path.join(HOOKS, "tenetbrain-denetim.py")
 
-gecici = tempfile.mkdtemp(prefix="tenet-kanca-")
+gecici = tempfile.mkdtemp(prefix="tenetbrain-kanca-")
 OTUR = os.path.join(gecici, "oturumlar")
 PROJ = os.path.join(gecici, "Projeler")
 HK = os.path.join(gecici, "hooks")
@@ -30,8 +30,8 @@ def oturum_yaz(ad, baslik, cli, cwd="/x"):
 
 
 def kos(kanca, veri, ortam=None):
-    env = dict(os.environ, TENET_OTURUMLAR=OTUR, TENET_PROJELER=PROJ, TENET_HOOKS=HK,
-               TENET_KUYRUK=os.path.join(gecici, "kuyruk.tsv"))  # kanca redleri canli kuyruga dusmesin
+    env = dict(os.environ, TENETBRAIN_OTURUMLAR=OTUR, TENETBRAIN_PROJELER=PROJ, TENETBRAIN_HOOKS=HK,
+               TENETBRAIN_KUYRUK=os.path.join(gecici, "kuyruk.tsv"))  # kanca redleri canli kuyruga dusmesin
     env.update(ortam or {})
     p = subprocess.run(["/usr/bin/python3", kanca], input=json.dumps(veri), capture_output=True, text=True, env=env)
     if not p.stdout.strip():
@@ -77,10 +77,10 @@ DURUMLAR = [
     ("TALIMAT Explore izin", ALT, ajan(subagent_type="Explore", prompt="p", _sid="cli-talimat"), "izin"),
     ("Agent disi arac izin", ALT, {"tool_name": "Bash", "tool_input": {"command": "ls"}}, "izin"),
     ("bozuk girdi izin", ALT, "bozuk", "izin"),
-    # tenet-denetim: start_session
+    # tenetbrain-denetim: start_session
     ("DAL opus izin", TEN, acilis("ORNEKPROJE · DAL · Frontend"), "izin"),
     ("DAL fable yuksek efor izin", TEN, acilis("ORNEKPROJE · DAL · Frontend", model="claude-fable-5-2", effort="high"), "izin"),
-    ("DENETIM opus izin", TEN, acilis("TENET · DENETİM · F1"), "izin"),
+    ("DENETIM opus izin", TEN, acilis("TENETBRAIN · DENETİM · F1"), "izin"),
     ("TALIMAT haiku izin", TEN, acilis("ORNEKPROJE · TALİMAT", model="claude-haiku-5-5"), "izin"),
     ("MIMAR opus izin", TEN, acilis("ORNEKPROJE · MİMAR"), "izin"),
     ("baslikta (Opus) ret", TEN, acilis("ORNEKPROJE · TALİMAT (Opus)"), "ret"),
@@ -106,7 +106,7 @@ DURUMLAR = [
     ("sohbet yanlis efor ret", TEN, acilis("YEDEK-1", effort="asiri"), "ret"),
     ("offer serbest", TEN, acilis("X", model=None, effort=None, initiation="offer"), "izin"),
     ("DALGA kelimesi rol degil", TEN, acilis("Reels DALGA kurgu", model="claude-fable-5-1"), "izin"),
-    # tenet-denetim: Codex
+    # tenetbrain-denetim: Codex
     ("codex gecerli", TEN, {"tool_name": "mcp__yardimcilar__codex_calistir", "tool_input": {"model": "gpt-6.1-sol", "efor": "high"}}, "izin"),
     ("codex gecersiz model", TEN, {"tool_name": "mcp__yardimcilar__codex_calistir", "tool_input": {"model": "kimi-k3", "efor": "high"}}, "ret"),
     ("codex efor yok izin", TEN, {"tool_name": "mcp__yardimcilar__codex_incele", "tool_input": {"model": "gpt-6.1-sol", "cwd": "/x"}}, "izin"),
@@ -119,7 +119,7 @@ def main():
     hata = 0
     for ad, kanca, veri, bekle in DURUMLAR:
         if veri == "bozuk":
-            env = dict(os.environ, TENET_OTURUMLAR=OTUR)
+            env = dict(os.environ, TENETBRAIN_OTURUMLAR=OTUR)
             p = subprocess.run(["/usr/bin/python3", kanca], input="{bozuk", capture_output=True, text=True, env=env)
             sonuc = "izin" if not p.stdout.strip() else "ret"
         else:
@@ -130,15 +130,15 @@ def main():
 
     # kurulum zorlamasi: yeni proje, kod dosyasi
     os.makedirs(os.path.join(PROJ, "yeni"))
-    os.makedirs(os.path.join(PROJ, "kurulu", ".tenet"))
+    os.makedirs(os.path.join(PROJ, "kurulu", ".tenetbrain"))
     os.makedirs(os.path.join(PROJ, "eski"))
-    with open(os.path.join(HK, "tenet-istisna.txt"), "w") as f:
+    with open(os.path.join(HK, "tenetbrain-istisna.txt"), "w") as f:
         f.write("# baslik\neski\n")
     yaz = lambda yol: {"tool_name": "Write", "tool_input": {"file_path": yol, "content": "x"}}
     ek = [
         ("kurulumsuz projede kod ret", yaz(os.path.join(PROJ, "yeni", "a.ts")), "ret"),
         ("kurulumsuz projede md izin", yaz(os.path.join(PROJ, "yeni", "a.md")), "izin"),
-        ("tenet kurulu izin", yaz(os.path.join(PROJ, "kurulu", "a.ts")), "izin"),
+        ("tenetbrain kurulu izin", yaz(os.path.join(PROJ, "kurulu", "a.ts")), "izin"),
         ("kardes agac klasoru izin", yaz(os.path.join(PROJ, "kurulu-agaclar", "a.ts")), "izin"),
         ("istisna proje izin", yaz(os.path.join(PROJ, "eski", "a.ts")), "izin"),
         ("proje disi izin", yaz("/x/a.ts"), "izin"),
@@ -156,12 +156,12 @@ def main():
         if kos(TEN, veri) != "ret":
             hata += 1
             print("HATA", ad)
-    os.remove(os.path.join(HK, "tenet-istisna.txt"))
+    os.remove(os.path.join(HK, "tenetbrain-istisna.txt"))
     ek.append(("istisna okunamazsa izin", None, "izin"))
     if kos(TEN, yaz(os.path.join(PROJ, "yeni", "a.ts"))) != "izin":
         hata += 1
         print("HATA istisna listesi okunamazsa izin beklenirdi")
-    open(os.path.join(HK, "tenet-DURAKLAT"), "w").close()
+    open(os.path.join(HK, "tenetbrain-DURAKLAT"), "w").close()
     if kos(TEN, yaz(os.path.join(PROJ, "yeni", "a.ts"))) != "izin":
         hata += 1
         print("HATA DURAKLAT varken izin beklenirdi")
@@ -171,10 +171,10 @@ def main():
     oturum_yaz("g2", "B · TALIMAT", "c2", cwd="/p/b")
     v = acilis("C · TALIMAT")
     v["cwd"] = "/p/c"
-    if kos(TEN, v, {"TENET_SAAT": "3"}) != "izin":
+    if kos(TEN, v, {"TENETBRAIN_SAAT": "3"}) != "izin":
         hata += 1
         print("HATA gece izin beklenirdi")
-    if kos(TEN, v, {"TENET_SAAT": "14"}) != "izin":
+    if kos(TEN, v, {"TENETBRAIN_SAAT": "14"}) != "izin":
         hata += 1
         print("HATA gunduz izin beklenirdi")
 

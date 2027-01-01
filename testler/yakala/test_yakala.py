@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """F10 yakalama sinamalari: araclar/yakala.py.
-Calistir: /usr/bin/python3 ~/Tenet/testler/yakala/test_yakala.py
-Sahte Tenet koku gecici klasorde (TENET_KOK); HOME degismez. Ag yalniz 127.0.0.1 (http.server).
+Calistir: /usr/bin/python3 ~/TenetBrain/testler/yakala/test_yakala.py
+Sahte TenetBrain koku gecici klasorde (TENETBRAIN_KOK); HOME degismez. Ag yalniz 127.0.0.1 (http.server).
 Cikti: her dusen sinama icin "DUSTU <ad>: ..." satiri, sonda "SONUC gecen / hepsi"."""
 import http.server
 import json
@@ -16,15 +16,15 @@ import time
 ARAC = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "araclar"))
 sys.path.insert(0, ARAC)
 
-gecici = tempfile.mkdtemp(prefix="tenet-yakala-")
-KOK = os.path.join(gecici, "Tenet")
+gecici = tempfile.mkdtemp(prefix="tenetbrain-yakala-")
+KOK = os.path.join(gecici, "TenetBrain")
 os.makedirs(os.path.join(KOK, "yedekler", "ara-defter"))
 os.makedirs(os.path.join(KOK, "fazlar"))
-os.environ["TENET_KOK"] = KOK
-os.environ["TENET_CLAUDE_KAYIT"] = os.path.join(gecici, "projects")
-os.makedirs(os.environ["TENET_CLAUDE_KAYIT"])
-os.environ["TENET_YAKALA_ZAMAN"] = "1"
-os.environ["TENET_ARAC"] = "claude"  # F6 K1: liste baslik suzgeci araca gore; bu sinamalar Claude gorunumunu dener
+os.environ["TENETBRAIN_KOK"] = KOK
+os.environ["TENETBRAIN_CLAUDE_KAYIT"] = os.path.join(gecici, "projects")
+os.makedirs(os.environ["TENETBRAIN_CLAUDE_KAYIT"])
+os.environ["TENETBRAIN_YAKALA_ZAMAN"] = "1"
+os.environ["TENETBRAIN_ARAC"] = "claude"  # F6 K1: liste baslik suzgeci araca gore; bu sinamalar Claude gorunumunu dener
 
 import yakala as Y  # noqa: E402
 
@@ -132,16 +132,16 @@ TAB = "http://127.0.0.1:%d" % PORT
 
 try:
     # ---------------------------------------------------------------- not
-    kod, yol = Y.yakala("Tenet icin fikir: gelen kutusu haftalik ozetlensin", arac="claude",
-                        etiket="fikir,tenet", notu="sonra bak")
+    kod, yol = Y.yakala("TenetBrain icin fikir: gelen kutusu haftalik ozetlensin", arac="claude",
+                        etiket="fikir,tenetbrain", notu="sonra bak")
     dene("not_kod", kod == 0, yol)
     if kod == 0:
         m = oku(yol)
         ad = os.path.basename(yol)
         # F6 K1: varsayilan disari-yok kayitta ad icerikten turemez: <zaman>-<tur>-<rastgele>.md
-        dene("not_ad", Y.RASTGELE_AD.match(ad) is not None and "-not-" in ad and "tenet-icin-fikir" not in ad, ad)
-        for parca in ("tur: not", "arac: claude", "gizlilik: disari-yok", "durum: yeni", "etiket: [fikir, tenet]",
-                      "kaynak: elle", "zaman: ", "Not: sonra bak", "# Tenet icin fikir"):
+        dene("not_ad", Y.RASTGELE_AD.match(ad) is not None and "-not-" in ad and "tenetbrain-icin-fikir" not in ad, ad)
+        for parca in ("tur: not", "arac: claude", "gizlilik: disari-yok", "durum: yeni", "etiket: [fikir, tenetbrain]",
+                      "kaynak: elle", "zaman: ", "Not: sonra bak", "# TenetBrain icin fikir"):
             dene("not_onbilgi_" + parca.split(":")[0].strip("# "), parca in m, parca)
         meta, _ = Y._on_bilgi(m)
         dene("not_onbilgi_ayristir", meta.get("durum") == "yeni" and meta.get("tur") == "not", str(meta))

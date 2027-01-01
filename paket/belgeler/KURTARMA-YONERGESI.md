@@ -36,4 +36,4 @@ Kaynak: bir yardımcı aracın ev dizinini sildiği gerçek bir olaydan çıkan 
 ## 6. Kapanış
 1. `tmutil enable` ile Time Machine'i yeniden aç ve hemen bir yedek al.
 2. Olay raporunu yaz: ne oldu, kesin neden ve kanıtı, katkıda bulunan etkenler, kurtarma, önleme.
-3. Önleme kararlarını Tenet'e (`~/Tenet/TENET.md`, `TENET-IS.md`) ve CLAUDE.md'ye işle; kancaları sınama betiğiyle (`testler/kanca/kanca-sina.py`) sına.
+3. Önleme kararlarını TenetBrain'e (`~/TenetBrain/TENETBRAIN.md`, `TENETBRAIN-IS.md`) ve CLAUDE.md'ye işle; kancaları sınama betiğiyle (`testler/kanca/kanca-sina.py`) sına.

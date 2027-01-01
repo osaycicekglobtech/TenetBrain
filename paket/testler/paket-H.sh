@@ -1,6 +1,6 @@
 #!/bin/bash
 # Paket H: ortam temizligi (clean_env, K-064), daraltilmis AWS sir deseni, ana dal adli BAGLANDI notu
-# (PILOT pilot dersleri 2, 7, 12; Tenet paket H)
+# (PILOT pilot dersleri 2, 7, 12; TenetBrain paket H)
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 BETIK="${SC_BETIK:-$SP/../betikler}"
@@ -53,10 +53,10 @@ teslim() { git checkout -q -b "$1" "$2"; printf '%s\n' "$4" > "$3"; git add -A; 
 onayla() { ./durum_yaz.sh DENETIM M01 ATLANDI "$S" S-v1.0 >/dev/null 2>&1; }
 
 echo "===== Dal basina test portu"
-depo port 'test "$TENET_PORT" -ge 20000 && test "$TENET_PORT" -lt 40000' 'true' '[]' main
+depo port 'test "$TENETBRAIN_PORT" -ge 20000 && test "$TENETBRAIN_PORT" -lt 40000' 'true' '[]' main
 teslim p1 main src/m.sh 'echo 42 # p1'
-( unset TENET_PORT; ./kapi.sh M01 "$S" >/dev/null 2>&1 ); sonuc "H00 kapi TENET_PORT verir (20000-39999)" "0:YESIL" "$?:$(son)"
-( TENET_PORT=4311 ./kapi.sh M01 "$S" >/dev/null 2>&1 ); sonuc "H00b disaridan verilen port korunur" "1:KIRMIZI" "$?:$(son)"
+( unset TENETBRAIN_PORT; ./kapi.sh M01 "$S" >/dev/null 2>&1 ); sonuc "H00 kapi TENETBRAIN_PORT verir (20000-39999)" "0:YESIL" "$?:$(son)"
+( TENETBRAIN_PORT=4311 ./kapi.sh M01 "$S" >/dev/null 2>&1 ); sonuc "H00b disaridan verilen port korunur" "1:KIRMIZI" "$?:$(son)"
 
 echo "===== Kabuktan sizan degiskenler (K-064)"
 depo env 'test -z "${AKTIF_TESTLER:-}" && test -z "${PILOT_X:-}" && test -z "${DIGER_X:-}"' \

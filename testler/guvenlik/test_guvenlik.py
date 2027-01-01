@@ -1,11 +1,11 @@
 #!/usr/bin/python3
 """F6 guvenlik sinamalari: tek suzgec kapisi (cikis_suz), sir desenleri, gizlilik etiketi, yerine gecme,
-dis veri isareti, hukuk izi ve icerigi, tenet.py kontrol. Her cikti yolu ayri sinanir:
+dis veri isareti, hukuk izi ve icerigi, tenetbrain.py kontrol. Her cikti yolu ayri sinanir:
 kanca_acilis (codex, agy), kanca_ara, ara, devral, durum oku/yaz, makbuz son, hata kuyrugu,
-dreaming kirp ve Codex kaydi (McpToolCall), ~/.claude/hooks/tenet_ortak.kuyruga_yaz.
-Calistir: /usr/bin/python3 ~/Tenet/testler/guvenlik/test_guvenlik.py
-Butun yollar gecici klasorde (TENET_KOK, TENET_EV, TENET_CLAUDE_PROJELER, TENET_CODEX_OTURUM, TENET_AGY_*,
-TENET_CLAUDE_MD, TENET_KUYRUK); HOME degismez. Cikti: "DUSTU <ad>: ..." ve sonda "SONUC gecen / hepsi".
+dreaming kirp ve Codex kaydi (McpToolCall), ~/.claude/hooks/tenetbrain_ortak.kuyruga_yaz.
+Calistir: /usr/bin/python3 ~/TenetBrain/testler/guvenlik/test_guvenlik.py
+Butun yollar gecici klasorde (TENETBRAIN_KOK, TENETBRAIN_EV, TENETBRAIN_CLAUDE_PROJELER, TENETBRAIN_CODEX_OTURUM, TENETBRAIN_AGY_*,
+TENETBRAIN_CLAUDE_MD, TENETBRAIN_KUYRUK); HOME degismez. Cikti: "DUSTU <ad>: ..." ve sonda "SONUC gecen / hepsi".
 """
 import hashlib
 import importlib.util
@@ -19,12 +19,12 @@ from datetime import datetime, timedelta, timezone
 
 DEPO = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 ARACLAR = os.path.join(DEPO, "araclar")
-TENET_PY = os.path.join(ARACLAR, "tenet.py")
+TENETBRAIN_PY = os.path.join(ARACLAR, "tenetbrain.py")
 PY = "/usr/bin/python3"
 sys.path.insert(0, ARACLAR)
-import tenet_ortak as O  # noqa: E402
+import tenetbrain_ortak as O  # noqa: E402
 
-GECICI = os.path.realpath(tempfile.mkdtemp(prefix="tenet-guvenlik-"))
+GECICI = os.path.realpath(tempfile.mkdtemp(prefix="tenetbrain-guvenlik-"))
 SONUC = []
 
 # Sahte sirlar parcali yazilir (bu dosyanin kendisi sir taramasina takilmasin)
@@ -90,13 +90,13 @@ def jsonl(yol, satirlar):
 
 
 class Ortam(object):
-    """Gecici Tenet koku, proje ve bos arac kayitlari."""
+    """Gecici TenetBrain koku, proje ve bos arac kayitlari."""
     sayi = 0
 
-    def __init__(self, tenetli=True):
+    def __init__(self, tenetbrainli=True):
         Ortam.sayi += 1
         self.d = os.path.join(GECICI, "o%d" % Ortam.sayi)
-        self.kok = os.path.join(self.d, "Tenet")
+        self.kok = os.path.join(self.d, "TenetBrain")
         self.proje = os.path.join(self.d, "proje")
         self.codex = os.path.join(self.d, "codex")
         self.claude = os.path.join(self.d, "claude")
@@ -106,22 +106,22 @@ class Ortam(object):
                   os.path.join(self.kok, "acik-kaynak"), os.path.join(self.kok, "kurallar"),
                   os.path.join(self.kok, "bilgi")):
             os.makedirs(k)
-        if tenetli:
-            os.makedirs(os.path.join(self.proje, ".tenet"))
+        if tenetbrainli:
+            os.makedirs(os.path.join(self.proje, ".tenetbrain"))
         self.proje = os.path.realpath(self.proje)
         self.kuyruk_yol = os.path.join(self.kok, "acik-kaynak", "hata-kuyrugu.tsv")
 
     def env(self, ek=None):
-        e = dict(os.environ, TENET_KOK=self.kok, TENET_EV=self.d, TENET_CLAUDE_PROJELER=self.claude,
-                 TENET_CODEX_OTURUM=self.codex, TENET_AGY_BEYIN=self.beyin, TENET_AGY_GECMIS=self.gecmis,
-                 TENET_KUYRUK=self.kuyruk_yol, TENET_CLAUDE_MD=os.path.join(self.d, "CLAUDE.md"),
-                 TENET_CLAUDE_KAYIT=self.claude)
-        e.pop("TENET_ARAC", None)
+        e = dict(os.environ, TENETBRAIN_KOK=self.kok, TENETBRAIN_EV=self.d, TENETBRAIN_CLAUDE_PROJELER=self.claude,
+                 TENETBRAIN_CODEX_OTURUM=self.codex, TENETBRAIN_AGY_BEYIN=self.beyin, TENETBRAIN_AGY_GECMIS=self.gecmis,
+                 TENETBRAIN_KUYRUK=self.kuyruk_yol, TENETBRAIN_CLAUDE_MD=os.path.join(self.d, "CLAUDE.md"),
+                 TENETBRAIN_CLAUDE_KAYIT=self.claude)
+        e.pop("TENETBRAIN_ARAC", None)
         e.update(ek or {})
         return e
 
-    def tenet(self, *args):
-        p = subprocess.run([PY, TENET_PY] + list(args), capture_output=True, text=True, env=self.env())
+    def tenetbrain(self, *args):
+        p = subprocess.run([PY, TENETBRAIN_PY] + list(args), capture_output=True, text=True, env=self.env())
         return p.returncode, p.stdout + p.stderr
 
     def betik(self, ad, girdi, *args):
@@ -130,11 +130,11 @@ class Ortam(object):
         return p.returncode, p.stdout
 
     def durum(self, govde, on=""):
-        yaz(os.path.join(self.proje, ".tenet", "DURUM.md"),
+        yaz(os.path.join(self.proje, ".tenetbrain", "DURUM.md"),
             "---\nrevizyon: 1\nguncelleyen: codex\n%s---\n%s" % (on, govde))
 
     def makbuz(self, metin, ad="20261209-010101-codex.md"):
-        yaz(os.path.join(self.proje, ".tenet", "makbuz", ad), metin)
+        yaz(os.path.join(self.proje, ".tenetbrain", "makbuz", ad), metin)
 
     def kuyruk(self):
         return [s for s in (oku(self.kuyruk_yol) or "").splitlines() if s.strip() and not s.startswith("zaman\t")]
@@ -301,7 +301,7 @@ def devral_codex_agy_ozel_ve_dis():
     o.makbuz("arac: codex\nzaman: x\nkaynak: dis\nozet: web ozeti DISMAKBUZ " + SAHTE_SIR + "\n")
     codex_temiz_oturum(o, "cxtemiz", 30, "temiz codex istegi TEMIZOTURUM " + SIRLAR["slack"])
     for arac in ("codex", "agy", "gemini", "claude"):
-        k, c = o.tenet("devral", o.proje, "--arac", arac)
+        k, c = o.tenetbrain("devral", o.proje, "--arac", arac)
         esit(k, 0, "devral %s: %s" % (arac, c))
         assert "OZEL_DURUM" not in c and SAHTE_SIR not in c and SIRLAR["slack"] not in c, "%s sizinti: %s" % (arac, c)
         assert "DISMAKBUZ" in c and "TEMIZOTURUM" in c, "%s icerik eksik: %s" % (arac, c)
@@ -313,14 +313,14 @@ def devral_disariyok_ve_hukuk():
     o = Ortam()
     o.durum("DY_DURUM acik is\n", "gizlilik: disari-yok\n")
     o.makbuz("arac: codex\nzaman: x\nozet: " + HUKUK_ICERIK + "\n")
-    _, c = o.tenet("devral", o.proje, "--arac", "codex")
+    _, c = o.tenetbrain("devral", o.proje, "--arac", "codex")
     assert "DY_DURUM" not in c and "Asliye" not in c, "codex: " + c
-    _, c = o.tenet("devral", o.proje)  # arac bilinmiyor: disari sayilir
+    _, c = o.tenetbrain("devral", o.proje)  # arac bilinmiyor: disari sayilir
     assert "DY_DURUM" not in c, "bilinmeyen arac: " + c
-    _, c = o.tenet("devral", o.proje, "--arac", "claude")
+    _, c = o.tenetbrain("devral", o.proje, "--arac", "claude")
     assert "DY_DURUM" in c and "Asliye" not in c, "claude: " + c
-    o2 = Ortam(tenetli=False)
-    esit(o2.tenet("devral", o2.proje, "--arac", "claude"), (0, ""), "Tenet projesi olmayan klasor")
+    o2 = Ortam(tenetbrainli=False)
+    esit(o2.tenetbrain("devral", o2.proje, "--arac", "claude"), (0, ""), "TenetBrain projesi olmayan klasor")
 
 
 @sinama
@@ -328,7 +328,7 @@ def devral_codex_mcp_hukuk_oturumu_secilmez():
     o = Ortam()
     codex_temiz_oturum(o, "cxeski", 60, "eski temiz istek ESKITEMIZ")
     codex_mcp_oturumu(o, "cxmcp", 5)   # daha yeni ama Yargi MCP kullanmis
-    _, c = o.tenet("devral", o.proje, "--arac", "claude")
+    _, c = o.tenetbrain("devral", o.proje, "--arac", "claude")
     assert "MCPOTURUM" not in c and "cxmcp" not in c, "McpToolCall oturumu secildi: " + c
     assert "ESKITEMIZ" in c, "temiz oturuma dusulmedi: " + c
     import dreaming_on_ozet as D
@@ -347,25 +347,25 @@ def devral_codex_mcp_hukuk_oturumu_secilmez():
 def durum_oku_yaz_ve_makbuz_son():
     o = Ortam()
     o.durum("DY_DURUM\n", "gizlilik: disari-yok\n")
-    _, c = o.tenet("durum", "oku", o.proje, "--arac", "codex")
+    _, c = o.tenetbrain("durum", "oku", o.proje, "--arac", "codex")
     assert "DY_DURUM" not in c and "verilmez" in c, "durum oku codex: " + c
-    _, c = o.tenet("durum", "oku", o.proje, "--arac", "claude")
+    _, c = o.tenetbrain("durum", "oku", o.proje, "--arac", "claude")
     assert "DY_DURUM" in c, "durum oku claude: " + c
     yeni = os.path.join(o.d, "yeni.md")
     yaz(yeni, "yeni durum " + SAHTE_SIR + "\n")
-    k, c = o.tenet("durum", "yaz", o.proje, "--revizyon", "1", "--dosya", yeni, "--arac", "claude")
+    k, c = o.tenetbrain("durum", "yaz", o.proje, "--revizyon", "1", "--dosya", yeni, "--arac", "claude")
     esit(k, 0, "durum yaz: " + c)
-    d = oku(os.path.join(o.proje, ".tenet", "DURUM.md"))
+    d = oku(os.path.join(o.proje, ".tenetbrain", "DURUM.md"))
     assert "gizlilik: disari-yok" in d and SAHTE_SIR not in d, "gizlilik korunmali, sir maskeli: " + d
     yaz(yeni, HUKUK_ICERIK + "\n")
-    k, c = o.tenet("durum", "yaz", o.proje, "--revizyon", "2", "--dosya", yeni)
+    k, c = o.tenetbrain("durum", "yaz", o.proje, "--revizyon", "2", "--dosya", yeni)
     esit(k, 3, "hukuk icerikli durum yaz reddi: " + c)
-    k, c = o.tenet("makbuz", o.proje, "--arac", "codex", "--ozet", "gizli is OZELMAKBUZ", "--gizlilik", "ozel")
+    k, c = o.tenetbrain("makbuz", o.proje, "--arac", "codex", "--ozet", "gizli is OZELMAKBUZ", "--gizlilik", "ozel")
     esit(k, 0, "makbuz yaz: " + c)
-    _, c = o.tenet("makbuz", "son", o.proje, "--arac", "claude")
+    _, c = o.tenetbrain("makbuz", "son", o.proje, "--arac", "claude")
     assert "OZELMAKBUZ" not in c and "verilmez" in c, "ozel makbuz: " + c
-    k, c = o.tenet("makbuz", o.proje, "--arac", "codex", "--ozet", "web ozeti " + SAHTE_SIR, "--kaynak", "dis")
-    _, c = o.tenet("makbuz", "son", o.proje, "--arac", "codex")
+    k, c = o.tenetbrain("makbuz", o.proje, "--arac", "codex", "--ozet", "web ozeti " + SAHTE_SIR, "--kaynak", "dis")
+    _, c = o.tenetbrain("makbuz", "son", o.proje, "--arac", "codex")
     assert "web ozeti" in c and SAHTE_SIR not in c and dis_isaretli(c), "dis makbuz: " + c
 
 
@@ -373,11 +373,11 @@ def durum_oku_yaz_ve_makbuz_son():
 @sinama
 def hata_kuyrugu_suzulur():
     o = Ortam()
-    k, c = o.tenet("hata", "bozuk " + SAHTE_SIR, "--arac", "test")
+    k, c = o.tenetbrain("hata", "bozuk " + SAHTE_SIR, "--arac", "test")
     esit(k, 0, "hata: " + c)
-    k, c = o.tenet("hata", HUKUK_ICERIK, "--arac", "test")
+    k, c = o.tenetbrain("hata", HUKUK_ICERIK, "--arac", "test")
     esit(k, 3, "hukuk icerikli kayit reddi: " + c)
-    k, c = o.tenet("hata", "x", "--kanit", HUKUK_YOL)
+    k, c = o.tenetbrain("hata", "x", "--kanit", HUKUK_YOL)
     esit(k, 3, "hukuk yolu kanit reddi")
     sat = o.kuyruk()
     esit(len(sat), 1, "kuyruk satiri")
@@ -394,13 +394,13 @@ def dreaming_kirp_suzer():
 
 @sinama
 def kanca_modulu_kuyruga_yaz():
-    yol = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "kancalar", "tenet_ortak.py")
+    yol = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "kancalar", "tenetbrain_ortak.py")
     if not os.path.isfile(yol):
         return
     o = Ortam()
-    eski = {k: os.environ.get(k) for k in ("TENET_KUYRUK", "TENET_KOK")}
-    os.environ["TENET_KUYRUK"] = o.kuyruk_yol
-    os.environ["TENET_KOK"] = DEPO
+    eski = {k: os.environ.get(k) for k in ("TENETBRAIN_KUYRUK", "TENETBRAIN_KOK")}
+    os.environ["TENETBRAIN_KUYRUK"] = o.kuyruk_yol
+    os.environ["TENETBRAIN_KOK"] = DEPO
     try:
         spec = importlib.util.spec_from_file_location("kanca_ortak_sinama", yol)
         mod = importlib.util.module_from_spec(spec)
@@ -438,27 +438,27 @@ def kontrol_salt_okunur_ve_bulur():
     var_yol = os.path.join(o.d, "var.txt")
     yaz(var_yol, "x")
     yaz(os.path.join(k, "a.md"), "# A\n- Yolu `%s` kullan ve `git status --short` koş. [k:2 · 01.12]\n"
-        "- Kirik yol `~/boyle-bir-klasor-yok-tenet-f6/x.md` ve `/olmayan/tenet/f6/yol` dene.\n"
-        "- Komut `yokkomut-tenet-f6 --calis` kullan.\n"
+        "- Kirik yol `~/boyle-bir-klasor-yok-tenetbrain-f6/x.md` ve `/olmayan/tenetbrain/f6/yol` dene.\n"
+        "- Komut `yokkomut-tenetbrain-f6 --calis` kullan.\n"
         "- Kirik baglanti [[olmayan-not-f6]] ve saglam [[b]].\n"
         "- Ayni kural iki dosyada tekrarlanirsa kontrol bulmali, bu bir tekrar ornegidir. [k:1 · 05.12]\n"
         "- Cok eski kural, arsive aday olmali. [k:3 · 01.06]\n" % var_yol)
     yaz(os.path.join(k, "b.md"), "- Ayni kural iki dosyada tekrarlanirsa kontrol bulmali, bu bir tekrar ornegidir.\n"
         "- Hukuk yolu `%s` bulguya girmemeli.\n" % HUKUK_YOL)
     yaz(os.path.join(o.kok, "bilgi", "m.md"), "- disk-bakim notu: `~/Projects/disk-bakim-yok-f6/x` yok.\n")
-    yaz(os.path.join(o.kok, "TENET.md"), "x" * 5000)
+    yaz(os.path.join(o.kok, "TENETBRAIN.md"), "x" * 5000)
     yaz(os.path.join(o.d, "CLAUDE.md"), "satir\n" * 130)
     once = ozet_al(o.kok)
-    k1, c1 = o.tenet("kontrol")
-    k2, c2 = o.tenet("kontrol")
+    k1, c1 = o.tenetbrain("kontrol")
+    k2, c2 = o.tenetbrain("kontrol")
     sonra = ozet_al(o.kok)
     esit(once, sonra, "kontrol kurallar/ ya da bilgi/ dosyasini degistirdi")
     esit(k1, 0, "kontrol cikisi: " + c1)
     assert c1.startswith("kontrol: ") and "bulgu" in c1, "ozet satiri: " + c1
     rapor = oku(os.path.join(o.kok, "yedekler", "kontrol-son.txt")) or ""
-    for beklenen in ("kirik yol: ~/boyle-bir-klasor-yok-tenet-f6/x.md", "kirik yol: /olmayan/tenet/f6/yol",
-                     "komut yok: yokkomut-tenet-f6", "kirik baglanti: [[olmayan-not-f6]]", "tekrar kural:",
-                     "eski kural", "01.06", "TENET.md tavan asimi", "cekirdek (CLAUDE.md) satir tavani",
+    for beklenen in ("kirik yol: ~/boyle-bir-klasor-yok-tenetbrain-f6/x.md", "kirik yol: /olmayan/tenetbrain/f6/yol",
+                     "komut yok: yokkomut-tenetbrain-f6", "kirik baglanti: [[olmayan-not-f6]]", "tekrar kural:",
+                     "eski kural", "01.06", "TENETBRAIN.md tavan asimi", "cekirdek (CLAUDE.md) satir tavani",
                      "disk-bakim-yok-f6"):
         assert beklenen in rapor, "kontrol bulmadi: %s\n%s" % (beklenen, rapor)
     for olmamali in ("[[b]]", var_yol, "komut yok: git", "ORNEK", "05.12"):
@@ -501,9 +501,9 @@ def d2_durum_yaz_crlf_bom_gizlilik_korunur():
         yeni = os.path.join(o.d, "yeni.md")
         with open(yeni, "w", encoding="utf-8", newline="") as f:
             f.write(on + "---\r\ngizlilik: ozel\r\n---\r\nGIZLI_CRLF metni\r\n")
-        k, c = o.tenet("durum", "yaz", o.proje, "--revizyon", "0", "--dosya", yeni, "--arac", "claude")
+        k, c = o.tenetbrain("durum", "yaz", o.proje, "--revizyon", "0", "--dosya", yeni, "--arac", "claude")
         esit(k, 0, "durum yaz: " + c)
-        d = oku(os.path.join(o.proje, ".tenet", "DURUM.md"))
+        d = oku(os.path.join(o.proje, ".tenetbrain", "DURUM.md"))
         assert "gizlilik: ozel" in d and "---\r\ngizlilik" not in d, "etiket ust on bilgiye gecmeli: %r" % d
         for arac, bos in (("codex", ""), ("agy", "{}")):
             esit(o.betik("kanca_acilis.py", {"cwd": o.proje}, arac), (0, bos), "%s CRLF/BOM ozel" % arac)
@@ -611,9 +611,9 @@ def d11_model_penceresi_belgeli():
 # ================================================================ son
 # ================================================================ F6 bagimsiz denetim duzeltmesi (K1, O1, k1, k3, k5)
 def yakala_kos(o, *args, arac=None):
-    ek = {"TENET_YAKALA_ZAMAN": "1"}
+    ek = {"TENETBRAIN_YAKALA_ZAMAN": "1"}
     if arac:
-        ek["TENET_ARAC"] = arac
+        ek["TENETBRAIN_ARAC"] = arac
     p = subprocess.run([PY, os.path.join(ARACLAR, "yakala.py")] + list(args), capture_output=True, text=True,
                        env=o.env(ek), timeout=60)
     return p.returncode, p.stdout + p.stderr
@@ -648,8 +648,8 @@ def yakala_liste_gizlilik_K1():
     k, c = yakala_kos(o, "liste", "--arac", "claude")
     assert "DYNOT-2" in c and "DYNOT-8" in c, "claude disari-yok basligi goremedi: " + c
     assert "OZELYK" not in c and "ozelyk" not in c and "KAPANMAYAN" not in c, "claude ozel kaydi gordu: " + c
-    k, c = o.tenet("yakala", "liste", "--arac", "codex")
-    assert "DYNOT" not in c and "OZELYK" not in c, "tenet.py yakala liste sizdirdi: " + c
+    k, c = o.tenetbrain("yakala", "liste", "--arac", "codex")
+    assert "DYNOT" not in c and "OZELYK" not in c, "tenetbrain.py yakala liste sizdirdi: " + c
 
 
 @sinama
@@ -680,12 +680,12 @@ def on_bilgi_kapali_duser_O1():
     import ara as A
     m = A.ara("simulator kurali", tavan=5000, kok=o.kok, arac="codex")
     assert "OZELC-3" not in m and "OZELE-5" not in m, "ara ozel kurali verdi: " + m
-    yaz(os.path.join(o.proje, ".tenet", "DURUM.md"), "---\nrevizyon: 1\ngizlilik: ozel\nson is OZELD-4\n")
+    yaz(os.path.join(o.proje, ".tenetbrain", "DURUM.md"), "---\nrevizyon: 1\ngizlilik: ozel\nson is OZELD-4\n")
     for arac, bos in (("codex", ""), ("agy", "{}")):
         k, c = o.betik("kanca_acilis.py", {"cwd": o.proje}, arac)
         assert "OZELD-4" not in c, "%s kancasi kapanmayan ozel DURUM'u verdi: %s" % (arac, c)
     for args in (("devral", o.proje, "--arac", "codex"), ("durum", "oku", o.proje, "--arac", "codex")):
-        k, c = o.tenet(*args)
+        k, c = o.tenetbrain(*args)
         assert "OZELD-4" not in c, "%s kapanmayan ozel DURUM'u verdi: %s" % (args[0], c)
 
 
@@ -737,7 +737,7 @@ def codex_arac_adi_icerik_k5():
         {"type": "event_msg", "payload": {"type": "McpToolCall", "server": "github", "tool": "list_issues"}},
         {"type": "response_item", "payload": {"type": "function_call", "name": "exec_command"}},
         {"type": "response_item", "payload": {"type": "custom_tool_call", "name": "apply_patch"}},
-        {"type": "event_msg", "payload": {"type": "McpToolCall", "server": "tenet", "tool": "karar_kaydet"}},
+        {"type": "event_msg", "payload": {"type": "McpToolCall", "server": "tenetbrain", "tool": "karar_kaydet"}},
         {"type": "event_msg", "payload": {"type": "McpToolCall", "server": "spor", "tool": "tennis_court_booking"}},
         {"type": "event_msg", "payload": {"type": "McpToolCall", "server": "crm", "tool": "legal_name_check"}},
     ]
@@ -816,7 +816,7 @@ def codex_inceleme_f6_bulgulari():
     # P1 oturum: on bilgili mesaj tek satira inmeden suzulur
     codex_temiz_oturum(o, "cxonb", 5, "---\ngizlilik: ozel\n---\nOZELMESAJ gizli is")
     for arac in ("codex", "agy"):
-        _, c = o.tenet("devral", o.proje, "--arac", arac)
+        _, c = o.tenetbrain("devral", o.proje, "--arac", arac)
         assert "GZMAKBUZ" not in c, "%s makbuz gizli isareti kayboldu: %s" % (arac, c)
         assert "OZELMESAJ" not in c, "%s on bilgili oturum mesaji sizdi: %s" % (arac, c)
     # P1 JWT: satir tavaninda kesilen JWT maskelenir

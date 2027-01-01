@@ -1,9 +1,9 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
 """F2-dreaming sinamalari: araclar/dreaming_on_ozet.py
-Calistir: /usr/bin/python3 ~/Tenet/testler/dreaming/test_on_ozet.py
+Calistir: /usr/bin/python3 ~/TenetBrain/testler/dreaming/test_on_ozet.py
 Sahte Claude, Codex ve Antigravity kayitlari gecici klasorde uretilir; kaynak yollari
-TENET_* ortam degiskenleriyle yonlendirilir (HOME degismez). Gercek kayitlara dokunulmaz."""
+TENETBRAIN_* ortam degiskenleriyle yonlendirilir (HOME degismez). Gercek kayitlara dokunulmaz."""
 import json
 import os
 import shutil
@@ -16,7 +16,7 @@ KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 BETIK = os.path.join(KOK, "araclar", "dreaming_on_ozet.py")
 TARAYICI = os.path.expanduser("~/.claude/dreaming/tarayici.py")
 
-gecici = tempfile.mkdtemp(prefix="tenet-dreaming-")
+gecici = tempfile.mkdtemp(prefix="tenetbrain-dreaming-")
 SONUC = []
 
 
@@ -34,20 +34,20 @@ def jsonl(yol, satirlar):
 
 
 class Ortam:
-    def __init__(self, ad, tenet_araci=True):
+    def __init__(self, ad, tenetbrain_araci=True):
         self.d = os.path.join(gecici, ad)
         self.codex = os.path.join(self.d, "codex", "sessions")
         self.beyin = os.path.join(self.d, "agy", "brain")
         self.gecmis = os.path.join(self.d, "agy", "history.jsonl")
         self.claude = os.path.join(self.d, "claude", "projects")
-        self.tenet = os.path.join(self.d, "tenetkok")
+        self.tenetbrain = os.path.join(self.d, "tenetbrainkok")
         self.iz = os.path.join(self.d, "iz", "dreaming-iz.json")
         self.kayit = os.path.join(self.d, "hata-cagrilari.log")
-        for k in (self.codex, self.beyin, self.claude, self.tenet):
+        for k in (self.codex, self.beyin, self.claude, self.tenetbrain):
             os.makedirs(k, exist_ok=True)
-        if tenet_araci:
-            os.makedirs(os.path.join(self.tenet, "araclar"))
-            with open(os.path.join(self.tenet, "araclar", "tenet.py"), "w", encoding="utf-8") as fh:
+        if tenetbrain_araci:
+            os.makedirs(os.path.join(self.tenetbrain, "araclar"))
+            with open(os.path.join(self.tenetbrain, "araclar", "tenetbrain.py"), "w", encoding="utf-8") as fh:
                 fh.write("import json, sys\n"
                          "with open(%r, 'a', encoding='utf-8') as f:\n"
                          "    f.write(json.dumps(sys.argv[1:], ensure_ascii=False) + '\\n')\n" % self.kayit)
@@ -55,9 +55,9 @@ class Ortam:
     def kos(self, *ek):
         env = dict(os.environ)
         env.update({
-            "TENET_CODEX_OTURUM": self.codex, "TENET_AGY_BEYIN": self.beyin,
-            "TENET_AGY_GECMIS": self.gecmis, "TENET_IZ": self.iz, "TENET_KOK": self.tenet,
-            "TENET_TARAYICI": TARAYICI, "TENET_CLAUDE_PROJELER": self.claude,
+            "TENETBRAIN_CODEX_OTURUM": self.codex, "TENETBRAIN_AGY_BEYIN": self.beyin,
+            "TENETBRAIN_AGY_GECMIS": self.gecmis, "TENETBRAIN_IZ": self.iz, "TENETBRAIN_KOK": self.tenetbrain,
+            "TENETBRAIN_TARAYICI": TARAYICI, "TENETBRAIN_CLAUDE_PROJELER": self.claude,
         })
         cikti = os.path.join(self.d, "cikti.md")
         r = subprocess.run([sys.executable, BETIK, "--cikti", cikti] + list(ek), env=env,
@@ -155,7 +155,7 @@ sina("sir maskelenir", all(x not in m for x in (
 sina("asistanin son yaniti alinir", "Son yanit: is bitti" in m and "Ara yanit" not in m
      and "agy son yanit" in m and "claude son yanit" in m, m)
 sina("uc kaynak bolumu", "## Claude (1 oturum)" in m and "## Codex (1 oturum)" in m
-     and "## Antigravity (1 oturum)" in m and "## Tenet sinyalleri" in m and "Boyut:" in m, m)
+     and "## Antigravity (1 oturum)" in m and "## TenetBrain sinyalleri" in m and "Boyut:" in m, m)
 sina("agy calisma klasoru gecmisten", "/proje/agy" in m, m)
 sina("kuru kosu iz yazmaz", not os.path.exists(o.iz))
 
@@ -225,54 +225,54 @@ sina("iz: ucuncu kosu yalniz yeniyi isler", "YENI_MESAJ" in m3 and "ILK_MESAJ" n
 kod, m4, _ = o.kos("--sifirla", "--kuru")
 sina("iz: --sifirla bastan isler", "ILK_MESAJ" in m4 and "YENI_MESAJ" in m4, m4)
 
-# --- 5. Tenet sinyalleri kuyruga duser -----------------------------------------
+# --- 5. TenetBrain sinyalleri kuyruga duser -----------------------------------------
 o = Ortam("sinyal")
-codex_oturum(o, "cx-tenet", "/Users/x/Tenet", [
-    cx_kullanici("tenet.py esitle ise yaramadi, Bearer abcdefghijklmnopqrstu ile denedim", 10)])
+codex_oturum(o, "cx-tenetbrain", "/Users/x/TenetBrain", [
+    cx_kullanici("tenetbrain.py esitle ise yaramadi, Bearer abcdefghijklmnopqrstu ile denedim", 10)])
 codex_oturum(o, "cx-baska", "/proje/baska", [cx_kullanici("bu da calismiyor", 10)])
-codex_oturum(o, "cx-exec", "/Users/x/Tenet", [cx_kullanici("is emri: calismiyor ise duzelt", 10)],
+codex_oturum(o, "cx-exec", "/Users/x/TenetBrain", [cx_kullanici("is emri: calismiyor ise duzelt", 10)],
              originator="codex_exec")
 agy_oturum(o, "agy-tekrar", [
-    {"type": "USER_INPUT", "created_at": ts(9), "content": "yanlış dosyaya yazdın, TENET.md değil"},
-    {"type": "USER_INPUT", "created_at": ts(8), "content": "Yanlış dosyaya yazdın, TENET.md değil!"},
+    {"type": "USER_INPUT", "created_at": ts(9), "content": "yanlış dosyaya yazdın, TENETBRAIN.md değil"},
+    {"type": "USER_INPUT", "created_at": ts(8), "content": "Yanlış dosyaya yazdın, TENETBRAIN.md değil!"},
 ], calisma="/proje/a")
 kod, m, _ = o.kos()
 c = o.cagrilar()
 sina("sinyal: ise yaramadi kuyrukta", any(x[0] == "hata" and "işe yaramadı" in x[1] and x[2:4] == ["--arac", "dreaming"]
-                                          and "--kanit" in x and "codex:cx-tenet" in x[-1] for x in c), str(c))
+                                          and "--kanit" in x and "codex:cx-tenetbrain" in x[-1] for x in c), str(c))
 sina("sinyal: tekrar eden duzeltme kuyrukta", any("aynı düzeltme 2 kez" in x[1] and "agy" in x[-1] for x in c), str(c))
-sina("sinyal: Tenet disi ve codex_exec sinyal uretmez", len(c) == 2 and not any("cx-baska" in x[-1] or "cx-exec" in x[-1]
+sina("sinyal: TenetBrain disi ve codex_exec sinyal uretmez", len(c) == 2 and not any("cx-baska" in x[-1] or "cx-exec" in x[-1]
                                                                                 for x in c), str(c))
-sina("sinyal: alinti maskeli ve 120 sinirli", "abcdefghijklmnopqrstu" not in m and "Tenet sinyalleri (2)" in m
+sina("sinyal: alinti maskeli ve 120 sinirli", "abcdefghijklmnopqrstu" not in m and "TenetBrain sinyalleri (2)" in m
      and all(len(x.split('"')[1]) <= 120 for x in m.splitlines() if x.startswith("- ") and "kuyrukta" in x), m)
 
 # --- 5b. gunluk duzeltme sayaci artimli kosular arasinda korunur (P2) -----------
 o = Ortam("sayac")
-codex_oturum(o, "cx-say", "/Users/x/Tenet", [cx_kullanici("yanlış dosyaya yazdın", 20)])
+codex_oturum(o, "cx-say", "/Users/x/TenetBrain", [cx_kullanici("yanlış dosyaya yazdın", 20)])
 kod, m1, _ = o.kos()
-codex_oturum(o, "cx-say", "/Users/x/Tenet", [cx_kullanici("Yanlış dosyaya yazdın!", 10)])
+codex_oturum(o, "cx-say", "/Users/x/TenetBrain", [cx_kullanici("Yanlış dosyaya yazdın!", 10)])
 kod, m2, _ = o.kos()
 c = o.cagrilar()
-sina("sayac: tek koşuda tek tekrar sinyal vermez", "Tenet sinyalleri (0)" in m1, m1)
+sina("sayac: tek koşuda tek tekrar sinyal vermez", "TenetBrain sinyalleri (0)" in m1, m1)
 sina("sayac: ikinci koşudaki tekrar sayilir", len(c) == 1 and "aynı düzeltme 2 kez" in c[0][1], str(c))
 iz = json.load(open(o.iz, encoding="utf-8"))
 sina("sayac: izde metin saklanmaz", "yanlış" not in json.dumps(iz, ensure_ascii=False).lower()
      and iz.get("_duzeltme", {}).get("gun") == datetime.now().strftime("%Y-%m-%d"), str(iz))
-codex_oturum(o, "cx-say", "/Users/x/Tenet", [cx_kullanici("yanlış dosyaya yazdın", 5)])
+codex_oturum(o, "cx-say", "/Users/x/TenetBrain", [cx_kullanici("yanlış dosyaya yazdın", 5)])
 kod, m3, _ = o.kos()
 sina("sayac: ayni gun bir kez bildirilir", len(o.cagrilar()) == 1, str(o.cagrilar()))
 iz = json.load(open(o.iz, encoding="utf-8"))
 iz["_duzeltme"]["gun"] = "2000-01-01"
 json.dump(iz, open(o.iz, "w", encoding="utf-8"))
-codex_oturum(o, "cx-say", "/Users/x/Tenet", [cx_kullanici("yanlış dosyaya yazdın", 2)])
+codex_oturum(o, "cx-say", "/Users/x/TenetBrain", [cx_kullanici("yanlış dosyaya yazdın", 2)])
 kod, m4, _ = o.kos()
-sina("sayac: ertesi gun sifirlanir", len(o.cagrilar()) == 1 and "Tenet sinyalleri (0)" in m4, m4)
+sina("sayac: ertesi gun sifirlanir", len(o.cagrilar()) == 1 and "TenetBrain sinyalleri (0)" in m4, m4)
 
-# --- 6. tenet.py yoksa hata vermez ---------------------------------------------
-o = Ortam("aracsiz", tenet_araci=False)
-codex_oturum(o, "cx-t", "/Users/x/Tenet/alt", [cx_kullanici("doktor olmadı yine", 5)])
+# --- 6. tenetbrain.py yoksa hata vermez ---------------------------------------------
+o = Ortam("aracsiz", tenetbrain_araci=False)
+codex_oturum(o, "cx-t", "/Users/x/TenetBrain/alt", [cx_kullanici("doktor olmadı yine", 5)])
 kod, m, hata = o.kos()
-sina("tenet.py yoksa cikis 0 ve sinyal ciktida", kod == 0 and "tenet.py yok" in m, m + hata)
+sina("tenetbrain.py yoksa cikis 0 ve sinyal ciktida", kod == 0 and "tenetbrain.py yok" in m, m + hata)
 
 # --- 7. bilinmeyen satir bicimi cokertmez --------------------------------------
 o = Ortam("bozuk")

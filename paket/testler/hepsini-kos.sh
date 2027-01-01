@@ -1,5 +1,5 @@
 #!/bin/bash
-# hepsini-kos.sh: Tenet is yurutme paketinin regresyon kumesinin tamamini kosar ve surum bilgili rapor yazar.
+# hepsini-kos.sh: TenetBrain is yurutme paketinin regresyon kumesinin tamamini kosar ve surum bilgili rapor yazar.
 # Kullanim: testler/hepsini-kos.sh            (depo kokunden ya da herhangi bir yerden)
 # Cikis: 0 hepsi gecti, 1 en az bir senaryo kaldi ya da belge uyumu bozuk, 2 ortam/kurulum hatasi
 set -u
@@ -12,7 +12,7 @@ ZAMAN="$(date '+%Y%m%d-%H%M%S')"
 RDIR="$KOK/testler/raporlar/$ZAMAN"
 export SC_BETIK="$KOK/betikler"
 export SC_CALISMA="$KOK/.calisma/kosu-$ZAMAN"
-export TENET_PY=yok TENET_SABLON="$KOK/sablonlar/yok" TENET_ISTISNA=yok  # gercek ~/Tenet ve kanca listesine dokunulmaz
+export TENETBRAIN_PY=yok TENETBRAIN_SABLON="$KOK/sablonlar/yok" TENETBRAIN_ISTISNA=yok  # gercek ~/TenetBrain ve kanca listesine dokunulmaz
 mkdir -p "$RDIR" "$SC_CALISMA"
 RAPOR="$RDIR/RAPOR.md"
 
@@ -24,7 +24,7 @@ else
 fi
 
 {
-  echo "# Tenet paketi regresyon raporu"
+  echo "# TenetBrain paketi regresyon raporu"
   echo
   echo "- Paket surumu: $(cat "$KOK/SURUM" 2>/dev/null || echo bilinmiyor)"
   echo "- Kaynak: $KAYNAK"

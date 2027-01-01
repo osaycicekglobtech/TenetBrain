@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """F9 sinamalari: araclar/gorev.py (gorev, gecikme, konu), araclar/iz.py (sohbet izi), panel v2 verisi.
-Calistir: /usr/bin/python3 ~/Tenet/testler/gorev/test_gorev.py
-Her sey gecici klasorde; yollar TENET_* ortam degiskenleriyle yonlendirilir (HOME degismez).
+Calistir: /usr/bin/python3 ~/TenetBrain/testler/gorev/test_gorev.py
+Her sey gecici klasorde; yollar TENETBRAIN_* ortam degiskenleriyle yonlendirilir (HOME degismez).
 Cikti: her dusen sinama icin 'DUSTU <ad>: <neden>', son satir 'SONUC gecen / toplam'."""
 import datetime
 import json
@@ -15,8 +15,8 @@ DEPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 ARACLAR = os.path.join(DEPO, "araclar")
 PY = "/usr/bin/python3"
 
-gecici = tempfile.mkdtemp(prefix="tenet-gorev-")
-KOK = os.path.join(gecici, "Tenet")
+gecici = tempfile.mkdtemp(prefix="tenetbrain-gorev-")
+KOK = os.path.join(gecici, "TenetBrain")
 BOS = os.path.join(gecici, "bos")
 TARAYICI = os.path.join(gecici, "sahte_tarayici.py")
 CLAUDE_KAYIT = os.path.join(gecici, "claude")
@@ -38,12 +38,12 @@ def oturum_coz(yol, bas, bit):
     return d
 ''' % CLAUDE_KAYIT)
 
-ORTAM = {"TENET_KOK": KOK, "TENET_TARAYICI": TARAYICI, "TENET_CLAUDE_PROJELER": CLAUDE_KAYIT,
-         "TENET_CODEX_OTURUM": BOS, "TENET_AGY_BEYIN": os.path.join(BOS, "brain"),
-         "TENET_IZ": os.path.join(KOK, "yedekler", "dreaming-iz.json"),
-         "TENET_OTURUM_DIR": BOS, "TENET_CODEX_DIR": BOS, "TENET_AGY_DIR": BOS}
+ORTAM = {"TENETBRAIN_KOK": KOK, "TENETBRAIN_TARAYICI": TARAYICI, "TENETBRAIN_CLAUDE_PROJELER": CLAUDE_KAYIT,
+         "TENETBRAIN_CODEX_OTURUM": BOS, "TENETBRAIN_AGY_BEYIN": os.path.join(BOS, "brain"),
+         "TENETBRAIN_IZ": os.path.join(KOK, "yedekler", "dreaming-iz.json"),
+         "TENETBRAIN_OTURUM_DIR": BOS, "TENETBRAIN_CODEX_DIR": BOS, "TENETBRAIN_AGY_DIR": BOS}
 os.environ.update(ORTAM)
-os.environ.pop("TENET_SIMDI", None)
+os.environ.pop("TENETBRAIN_SIMDI", None)
 sys.path.insert(0, ARACLAR)
 import gorev  # noqa: E402
 import iz  # noqa: E402
@@ -84,7 +84,7 @@ def sifirla():
             shutil.rmtree(y)
         elif os.path.exists(y):
             os.remove(y)
-    os.environ.pop("TENET_SIMDI", None)
+    os.environ.pop("TENETBRAIN_SIMDI", None)
 
 
 def reddedildi(f, *a, **k):
@@ -99,8 +99,8 @@ def reddedildi(f, *a, **k):
 @sinama("gorev_ekle_guncelle")
 def _():
     sifirla()
-    os.environ["TENET_SIMDI"] = "2026-12-01T10:00:00"
-    g = gorev.gorev_ekle("Panel v2", "Tenet", siradaki="sablon", bitis="sinama yesil", son_tarih="15.12.2026",
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-01T10:00:00"
+    g = gorev.gorev_ekle("Panel v2", "TenetBrain", siradaki="sablon", bitis="sinama yesil", son_tarih="15.12.2026",
                          sahip="F9")
     assert g["kimlik"] == "G001" and g["son_tarih"] == "2026-12-15", g
     g2 = gorev.gorev_ekle("Ikinci", "Ornekler")
@@ -108,7 +108,7 @@ def _():
     satirlar = oku(os.path.join(KOK, "gorevler.tsv")).splitlines()
     assert satirlar[0] == "\t".join(gorev.ALANLAR), "baslik satiri"
     assert len(satirlar) == 3 and len(satirlar[1].split("\t")) == 9, satirlar
-    os.environ["TENET_SIMDI"] = "2026-12-03T09:00:00"
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-03T09:00:00"
     g = gorev.gorev_guncelle("G001", durum="suruyor", siradaki="test\tyaz")
     assert g["durum"] == "suruyor" and g["siradaki"] == "test yaz" and g["guncelleme"].startswith("2026-12-03"), g
     assert reddedildi(gorev.gorev_guncelle, "G001", durum="yanlis"), "gecersiz durum"
@@ -121,22 +121,22 @@ def _():
 @sinama("gecikme_ve_kuyruk")
 def _():
     sifirla()
-    os.environ["TENET_SIMDI"] = "2026-12-01T10:00:00"
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-01T10:00:00"
     gorev.gorev_ekle("Son tarihli", "A", son_tarih="2026-12-05")
     gorev.gorev_ekle("Bayatlayan", "B")
     gorev.gorev_ekle("Biten", "C", son_tarih="2026-12-02")
     gorev.gorev_guncelle("G003", durum="bitti")
-    os.environ["TENET_SIMDI"] = "2026-12-06T10:00:00"
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-06T10:00:00"
     g = {x["kimlik"]: x["neden"] for x in gorev.gecikenler()}
     assert list(g) == ["G001"] and "son tarih" in g["G001"], g
-    os.environ["TENET_SIMDI"] = "2026-12-08T11:00:00"
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-08T11:00:00"
     g = {x["kimlik"]: x["neden"] for x in gorev.gecikenler()}
     assert set(g) == {"G001", "G002"} and "7 gündür" in g["G002"], g
     assert gorev.gecikme_kuyruga(gorev.gecikenler()) == 2, "ilk gun kuyruga yazmali"
     assert gorev.gecikme_kuyruga(gorev.gecikenler()) == 0, "ayni gun ikinci kez yazmamali"
     k = oku(os.path.join(KOK, "acik-kaynak", "hata-kuyrugu.tsv"))
     assert k.count("görev gecikti") == 2 and "\tgorev\t" in k, k
-    os.environ["TENET_SIMDI"] = "2026-12-09T11:00:00"
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-09T11:00:00"
     assert gorev.gecikme_kuyruga(gorev.gecikenler()) == 2, "ertesi gun yeniden"
     r = subprocess.run([PY, os.path.join(ARACLAR, "gorev.py"), "gecikme", "--kuru"], capture_output=True, text=True,
                        env=dict(os.environ))
@@ -152,13 +152,13 @@ def _():
                           ("songunler.tsv güncelle", "x")):
         assert reddedildi(gorev.gorev_ekle, baslik, proje), baslik
     assert oku(os.path.join(KOK, "gorevler.tsv")) == once, "hukuk reddi dosyaya dokunmamali"
-    g = gorev.gorev_ekle("Anahtar yenile", "Tenet", siradaki="eski " + SIR + " iptal")
+    g = gorev.gorev_ekle("Anahtar yenile", "TenetBrain", siradaki="eski " + SIR + " iptal")
     assert SIR not in oku(os.path.join(KOK, "gorevler.tsv")) and "***" in g["siradaki"], g
     assert reddedildi(gorev.gorev_guncelle, "G001", siradaki="mahkeme kalemine git"), "guncellemede hukuk"
     r = subprocess.run([PY, os.path.join(ARACLAR, "gorev.py"), "ekle", "icra takibi", "--proje", "x"],
                        capture_output=True, text=True, env=dict(os.environ))
     assert r.returncode == 2 and "hukuk" in r.stderr, (r.returncode, r.stderr)
-    r = subprocess.run([PY, os.path.join(ARACLAR, "gorev.py"), "ekle", "Normal is", "--proje", "Tenet"],
+    r = subprocess.run([PY, os.path.join(ARACLAR, "gorev.py"), "ekle", "Normal is", "--proje", "TenetBrain"],
                        capture_output=True, text=True, env=dict(os.environ))
     assert r.returncode == 0 and "G002" in r.stdout, r.stdout + r.stderr
 
@@ -167,13 +167,13 @@ def _():
 @sinama("konu_ekle_kapat_liste")
 def _():
     sifirla()
-    os.environ["TENET_SIMDI"] = "2026-12-09T10:00:00"
-    k, inen = gorev.konu_ekle("Ortak süzgeç · tek kaynak", "Tenet, Ornekler", "F6 bitince")
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-09T10:00:00"
+    k, inen = gorev.konu_ekle("Ortak süzgeç · tek kaynak", "TenetBrain, Ornekler", "F6 bitince")
     assert inen == 0 and k["konu"] == "Ortak süzgeç , tek kaynak" and k["tarih"] == "09.12", k
-    gorev.konu_ekle("Panel yayını", "Tenet")
+    gorev.konu_ekle("Panel yayını", "TenetBrain")
     metin = oku(os.path.join(KOK, "konular.md"))
-    assert "- [aktif] 09.12 · Ortak süzgeç , tek kaynak · Tenet, Ornekler · F6 bitince" in metin, metin
-    assert "- [aktif] 09.12 · Panel yayını · Tenet · -" in metin, metin
+    assert "- [aktif] 09.12 · Ortak süzgeç , tek kaynak · TenetBrain, Ornekler · F6 bitince" in metin, metin
+    assert "- [aktif] 09.12 · Panel yayını · TenetBrain · -" in metin, metin
     assert len(gorev.konu_aktif()) == 2
     gorev.konu_kapat("panel")
     assert [x["konu"] for x in gorev.konu_aktif()] == ["Ortak süzgeç , tek kaynak"]
@@ -187,7 +187,7 @@ def _():
 @sinama("konu_tavan_ve_arsiv")
 def _():
     sifirla()
-    os.environ["TENET_SIMDI"] = "2026-12-09T10:00:00"
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-09T10:00:00"
     maddeler = [{"durum": "kapalı" if i < 10 else "aktif", "tarih": "01.12", "konu": "Konu %02d" % i,
                  "projeler": "P", "sonraki": "-"} for i in range(60)]
     gorev.konu_yaz(maddeler)
@@ -280,7 +280,7 @@ def _():
     assert oku(yol).count("<!-- iz:") == 2, "tekrar yazilmamali"
     son = iz.son_izler(10)
     assert [x["baslik"] for x in son] == ["Karar sohbeti d5", "Karar sohbeti d1"], son
-    assert not os.path.exists(os.environ["TENET_IZ"]), "dreaming izine yazilmamali"
+    assert not os.path.exists(os.environ["TENETBRAIN_IZ"]), "dreaming izine yazilmamali"
 
 
 @sinama("iz_uctan_uca_tarayici")
@@ -343,9 +343,9 @@ def _():
     otomatik = DORT[:3] + [
         "Another Claude session sent a message: <cross-session-message from=x>BAŞLA</cross-session-message>",
         "<cross-session-message from=x>y</cross-session-message>", "<task-notification>bitti</task-notification>",
-        "UserPromptSubmit hook additional context: Tenet kural hatırlatması: ...",
+        "UserPromptSubmit hook additional context: TenetBrain kural hatırlatması: ...",
         "<system-reminder>x</system-reminder>", "<scheduled-task name=gece>calis</scheduled-task>",
-        "PROJE X · TALİMAT (TALİMAT): iş emri geldi", "Türkçe çalış. Sen TENET · DAL · F8 dal sohbetinin Opus alt ajanısın.",
+        "PROJE X · TALİMAT (TALİMAT): iş emri geldi", "Türkçe çalış. Sen TENETBRAIN · DAL · F8 dal sohbetinin Opus alt ajanısın.",
         "Background (from the session that started this one): x", DORT[2], " ".join(DORT[1].split()) + " "]
     assert len(iz.insan_mesajlari(ozet("h2", otomatik))) == 3, iz.insan_mesajlari(ozet("h2", otomatik))
     assert iz.secim_nedeni(ozet("h2", otomatik)) == "az-mesaj"
@@ -366,7 +366,7 @@ def _():
                        env=dict(os.environ))
     assert r.returncode == 2, r.stderr
     # elle GG.AA.YYYY yazilmis son tarih: cokmez, dogru karsilastirilir
-    os.environ["TENET_SIMDI"] = "2026-12-09T10:00:00"
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-09T10:00:00"
     with open(os.path.join(KOK, "gorevler.tsv"), "w", encoding="utf-8") as f:
         f.write("\t".join(gorev.ALANLAR) + "\n")
         f.write("G001\tA\tElle ileri\tacik\t\t\t10.12.2026\t\t2026-12-09T09:00:00\n")
@@ -376,15 +376,15 @@ def _():
     assert "G001" not in g and g.get("G002") == "son tarih geçti 08.12" and g.get("G003") == "son tarih okunamadı", g
     # bekliyor: 7 gun bayatlik alarmi yok, 30 gunde var
     sifirla()
-    os.environ["TENET_SIMDI"] = "2026-12-01T10:00:00"
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-01T10:00:00"
     gorev.gorev_ekle("Codex limiti bekleniyor", "A", durum="bekliyor")
-    os.environ["TENET_SIMDI"] = "2026-12-10T10:00:00"
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-10T10:00:00"
     assert gorev.gecikenler() == [], "bekliyor 9 gunde alarm vermemeli"
-    os.environ["TENET_SIMDI"] = "2026-12-31T10:00:00"
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-31T10:00:00"
     assert [x["kimlik"] for x in gorev.gecikenler()] == ["G001"]
     # kismi basarisizlik: gun isaretlenmez (hukuk izli elle satir hata kuyruguna girmez)
     sifirla()
-    os.environ["TENET_SIMDI"] = "2026-12-09T10:00:00"
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-09T10:00:00"
     with open(os.path.join(KOK, "gorevler.tsv"), "w", encoding="utf-8") as f:
         f.write("\t".join(gorev.ALANLAR) + "\n")
         f.write("G001\tA\tNormal\tacik\t\t\t2026-12-01\t\t2026-12-09T09:00:00\n")
@@ -398,9 +398,9 @@ def _():
 def _():
     sifirla()
     # P1: gizlilik on bilgisi / gizli isareti tek satira inince kaybolur: reddedilir
-    assert reddedildi(gorev.gorev_ekle, "---\ngizlilik: ozel\n---\nnot", "Tenet"), "gizlilik on bilgisi"
-    assert reddedildi(gorev.gorev_ekle, "is <!-- gizli -->", "Tenet"), "gizli isareti"
-    assert reddedildi(gorev.konu_ekle, "konu", "Tenet", "Gizlilik : hassas"), "konu gizlilik"
+    assert reddedildi(gorev.gorev_ekle, "---\ngizlilik: ozel\n---\nnot", "TenetBrain"), "gizlilik on bilgisi"
+    assert reddedildi(gorev.gorev_ekle, "is <!-- gizli -->", "TenetBrain"), "gizli isareti"
+    assert reddedildi(gorev.konu_ekle, "konu", "TenetBrain", "Gizlilik : hassas"), "konu gizlilik"
     assert not os.path.exists(os.path.join(KOK, "gorevler.tsv")), "reddedilen yazildi"
     o = ozet("g1", DORT[:3] + ["Son not <!-- gizli -->"])
     assert iz.secim_nedeni(o) == "gizli", "gizli isaretli oturum izde"
@@ -471,18 +471,18 @@ def _():
 @sinama("panel_v2_veri_ve_suzgec")
 def _():
     sifirla()
-    import panel  # TENET_* yukarida ayarli
-    os.environ["TENET_SIMDI"] = "2026-12-01T10:00:00"
-    gorev.gorev_ekle("Gecikecek is", "Tenet", son_tarih="2026-12-02", siradaki="adim " + SIR)
+    import panel  # TENETBRAIN_* yukarida ayarli
+    os.environ["TENETBRAIN_SIMDI"] = "2026-12-01T10:00:00"
+    gorev.gorev_ekle("Gecikecek is", "TenetBrain", son_tarih="2026-12-02", siradaki="adim " + SIR)
     gorev.gorev_ekle("Taze is", "Ornekler")
     gorev.gorev_ekle("Biten is", "X")
     gorev.gorev_guncelle("G003", durum="bitti")
     # elle yazilmis hukuk satiri: gorev.py reddederdi; panel yine de gostermemeli
     with open(os.path.join(KOK, "gorevler.tsv"), "a", encoding="utf-8") as f:
         f.write("G009\tx\tdilekçe hazırla\tacik\t\t\t\t\t2026-12-01T10:00:00\n")
-    gorev.konu_ekle("Ortak konu", "Tenet, Ornekler", "karar")
+    gorev.konu_ekle("Ortak konu", "TenetBrain, Ornekler", "karar")
     iz.gece([ozet("p1", DORT)])
-    os.environ.pop("TENET_SIMDI", None)
+    os.environ.pop("TENETBRAIN_SIMDI", None)
     v = panel.veri_uret()
     assert v["surum"] == 2
     g = v["gorevler"]

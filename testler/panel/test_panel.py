@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """F7 panel sinamalari: araclar/panel.py (veri, sayfa, suzgec, bos ve eksik veri, sizinti).
-Calistir: /usr/bin/python3 ~/Tenet/testler/panel/test_panel.py
-Sahte kayitlar gecici klasorde; yollar TENET_* ortam degiskenleriyle yonlendirilir (HOME degismez).
+Calistir: /usr/bin/python3 ~/TenetBrain/testler/panel/test_panel.py
+Sahte kayitlar gecici klasorde; yollar TENETBRAIN_* ortam degiskenleriyle yonlendirilir (HOME degismez).
 Cikti: her dusen sinama icin 'DUSTU <ad>: <neden>', son satir 'SONUC gecen / toplam'."""
 import json
 import os
@@ -16,14 +16,14 @@ ARACLAR = os.path.join(DEPO, "araclar")
 PANEL = os.path.join(ARACLAR, "panel.py")
 PY = "/usr/bin/python3"
 
-gecici = tempfile.mkdtemp(prefix="tenet-panel-")
-KOK = os.path.join(gecici, "Tenet")
+gecici = tempfile.mkdtemp(prefix="tenetbrain-panel-")
+KOK = os.path.join(gecici, "TenetBrain")
 PROJ = os.path.join(gecici, "projects")
 OTUR = os.path.join(gecici, "oturumlar")
 CODEX = os.path.join(gecici, "codex")
 AGY = os.path.join(gecici, "agy")
-ORTAM = {"TENET_KOK": KOK, "TENET_CLAUDE_PROJELER": PROJ, "TENET_OTURUM_DIR": OTUR,
-         "TENET_CODEX_DIR": CODEX, "TENET_AGY_DIR": AGY}
+ORTAM = {"TENETBRAIN_KOK": KOK, "TENETBRAIN_CLAUDE_PROJELER": PROJ, "TENETBRAIN_OTURUM_DIR": OTUR,
+         "TENETBRAIN_CODEX_DIR": CODEX, "TENETBRAIN_AGY_DIR": AGY}
 os.environ.update(ORTAM)
 sys.path.insert(0, ARACLAR)
 import panel  # noqa: E402
@@ -119,9 +119,9 @@ def _():
 @sinama("eksik_arac")
 def _():
     temizle()
-    oturum("c1", "TENET · DAL · deneme", "/Users/x/Projects/ornek", 5)
+    oturum("c1", "TENETBRAIN · DAL · deneme", "/Users/x/Projects/ornek", 5)
     v, j, html = uret()
-    assert v["arac_son"]["claude"] and v["arac_son"]["claude"]["ozet"] == "TENET · DAL · deneme", "claude son isi yanlis"
+    assert v["arac_son"]["claude"] and v["arac_son"]["claude"]["ozet"] == "TENETBRAIN · DAL · deneme", "claude son isi yanlis"
     assert v["arac_son"]["codex"] is None and v["arac_son"]["agy"] is None and v["arac_son"]["gemini"] is None, "olmayan arac dolu"
     assert v["codex_limit"]["durum"] == "kayıt yok", "codex kaydi yokken limit durumu: %s" % v["codex_limit"]["durum"]
     asil = panel.subprocess.run
@@ -145,12 +145,12 @@ def _():
     oturum("h2", "ÖRNEK HUKUK dilekçe " + HUKUK_IZ, "/Users/x/Projects/ornek", 4)
     oturum("h3", "Bellek " + HUKUK_IZ, "/Users/x/OzelArsiv", 6)
     oturum("h4", "Falanca Filanca icra takibine itiraz", "/Users/x/Projects/notr", 5)
-    oturum("n1", "TENET · TALİMAT", "/Users/x/Tenet", 2)
+    oturum("n1", "TENETBRAIN · TALİMAT", "/Users/x/TenetBrain", 2)
     codex_oturum("hx", HUKUK_YOL)
     yaz(os.path.join(AGY, "history.jsonl"), json.dumps({"display": SOHBET_METNI, "timestamp": str(int(SIMDI * 1000)),
                                                         "workspace": HUKUK_YOL, "conversationId": "a1"}) + "\n")
     yaz(os.path.join(KOK, "projeler.tsv"), "ad\tyol\tprofil\teklenme\nhuk\t%s\tx\ty\n" % HUKUK_YOL)
-    sayac_onbellek({"Tenet": {"birim": 1}, "OzelArsiv": {"birim": 5}, "hukuk": {"birim": 7},
+    sayac_onbellek({"TenetBrain": {"birim": 1}, "OzelArsiv": {"birim": 5}, "hukuk": {"birim": 7},
                     "ORNEK-HUKUK-" + HUKUK_IZ: {"birim": 11}})
     v, j, html = uret()
     for metin, ad in ((j, "veri"), (html, "sayfa")):
@@ -159,9 +159,9 @@ def _():
         assert "Falanca Filanca" not in metin, "notr klasorde hukuk basligi %s icinde" % ad
     assert v["hukuk"] == {"proje": 1, "sohbet": 4, "codex": 1, "agy": 1}, "hukuk sayilari: %s" % v["hukuk"]
     pr = v["token"]["claude"]["proje"]
-    assert set(pr) == {"Tenet", "hukuk"} and pr["hukuk"]["birim"] == 23, "hukuk toplami katlanmadi: %s" % pr
+    assert set(pr) == {"TenetBrain", "hukuk"} and pr["hukuk"]["birim"] == 23, "hukuk toplami katlanmadi: %s" % pr
     assert "hukuk" not in v["token"]["claude"]["proje_rol"] and "OzelArsiv" not in v["token"]["claude"]["proje_rol"], "hukuk rol kirilimi var"
-    assert [s["baslik"] for s in v["sohbetler"]] == ["TENET · TALİMAT"], "sohbet listesi: %s" % v["sohbetler"]
+    assert [s["baslik"] for s in v["sohbetler"]] == ["TENETBRAIN · TALİMAT"], "sohbet listesi: %s" % v["sohbetler"]
 
 
 @sinama("sir_ve_metin_sizintisi")
@@ -170,7 +170,7 @@ def _():
     oturum("s1", "Anahtar " + SIR, "/Users/x/Projects/ornek", 2, sayac={"mesaj": 12, "son_kullanim": 150000, "uyari60": True})
     oturum("s2", "Kapanış </script><script>alert(1)</script>", "/Users/x/Projects/ornek", 3)
     codex_oturum("c1", "/Users/x/Projects/ornek")
-    yaz(os.path.join(KOK, ".tenet", "makbuz", "20261209-010101-gemini.md"),
+    yaz(os.path.join(KOK, ".tenetbrain", "makbuz", "20261209-010101-gemini.md"),
         "arac: gemini\nzaman: %s\nozet: gemini isi %s bitti\n" % (time.strftime("%Y-%m-%dT%H:%M:%S"), SIR))
     v, j, html = uret()
     for metin, ad in ((j, "veri"), (html, "sayfa")):
@@ -189,10 +189,10 @@ def _():
 @sinama("dogruluk_kaynakla")
 def _():
     temizle()
-    t = sayac_onbellek({"Tenet": {"birim": 4321, "istek": 5}})
-    oturum("o1", "Eski oturum", "/Users/x/Tenet", 90)
-    oturum("o2", "TENET · DAL · yeni", "/Users/x/Tenet", 1)
-    oturum("o3", "Dun", "/Users/x/Tenet", 60 * 30)
+    t = sayac_onbellek({"TenetBrain": {"birim": 4321, "istek": 5}})
+    oturum("o1", "Eski oturum", "/Users/x/TenetBrain", 90)
+    oturum("o2", "TENETBRAIN · DAL · yeni", "/Users/x/TenetBrain", 1)
+    oturum("o3", "Dun", "/Users/x/TenetBrain", 60 * 30)
     codex_oturum("c1", "/Users/x/Projects/web", limit=True)
     yaz(os.path.join(AGY, "history.jsonl"), json.dumps({"timestamp": str(int((SIMDI - 600) * 1000)), "type": "prompt",
                                                         "workspace": "/Users/x/Projects/agyproje", "conversationId": "k"}) + "\n")
@@ -200,7 +200,7 @@ def _():
     top = v["token"]["claude"]["toplam"]
     assert all(top[k] == t[k] for k in t), "bugunku toplam onbellekten farkli: %s" % top
     assert v["token"]["codex"]["girdi"] == 7, "codex toplami farkli"
-    assert v["arac_son"]["claude"]["ozet"] == "TENET · DAL · yeni", "claude son isi: %s" % v["arac_son"]["claude"]
+    assert v["arac_son"]["claude"]["ozet"] == "TENETBRAIN · DAL · yeni", "claude son isi: %s" % v["arac_son"]["claude"]
     assert len(v["sohbetler"]) == 2, "24 saat penceresi yanlis: %d" % len(v["sohbetler"])
     assert v["arac_son"]["agy"]["proje"] == "agyproje", "agy son isi: %s" % v["arac_son"]["agy"]
     lim = v["codex_limit"]
@@ -213,10 +213,10 @@ def _():
 @sinama("durum_ve_deneme")
 def _():
     temizle()
-    yaz(os.path.join(KOK, ".tenet", "DURUM.md"), "---\nrevizyon: 4\n---\n# Durum\n- F2 bitti\n- Yargı ayrıntısı %s\n"
+    yaz(os.path.join(KOK, ".tenetbrain", "DURUM.md"), "---\nrevizyon: 4\n---\n# Durum\n- F2 bitti\n- Yargı ayrıntısı %s\n"
         "- F2: Codex denemesi bekliyor (yarin)\n" % HUKUK_IZ)
     yaz(os.path.join(KOK, "acik-kaynak", "hata-kuyrugu.tsv"), "zaman\tarac\n1\ta\n2\tb\n")
-    yaz(os.path.join(KOK, "yedekler", "doktor-son.txt"), "tenet doktor 2026-12-09T03:00:00+03:00\n- kanca eksik\n")
+    yaz(os.path.join(KOK, "yedekler", "doktor-son.txt"), "tenetbrain doktor 2026-12-09T03:00:00+03:00\n- kanca eksik\n")
     v, j, html = uret()
     p = v["projeler"][0]
     assert p["revizyon"] == 4 and "F2 bitti" in p["durum"], "DURUM ozeti: %s" % p
@@ -230,19 +230,19 @@ def _():
 @sinama("codex_f7_bulgulari")
 def _():
     temizle()
-    mk = os.path.join(KOK, ".tenet", "makbuz")
+    mk = os.path.join(KOK, ".tenetbrain", "makbuz")
     yaz(os.path.join(mk, "20261209-010000-claude.md"), "arac: claude\nzaman: 2026-12-09T01:00:00+03:00\n"
         "gizlilik: ozel\nozet: GIZLIMAKBUZ_1 ozel is\n")
     yaz(os.path.join(mk, "20261209-010100-codex.md"), "arac: codex\nzaman: 2026-12-09T01:01:00+03:00\n"
         "gizlilik: disari-yok\nozet: GIZLIMAKBUZ_2 disari is\n")
     yaz(os.path.join(mk, "20261209-010200-agy.md"), "arac: agy\nzaman: 2026-12-09T01:02:00+03:00\nozet: acik makbuz\n")
-    yaz(os.path.join(KOK, ".tenet", "DURUM.md"), "# Durum\n- acik satir\n- <!-- gizli --> GIZLIMADDE_1\n"
+    yaz(os.path.join(KOK, ".tenetbrain", "DURUM.md"), "# Durum\n- acik satir\n- <!-- gizli --> GIZLIMADDE_1\n"
         "  GIZLIDEVAM_1 devam satiri\n- son satir\n")
     pdir = os.path.join(gecici, "gizliproje")
-    yaz(os.path.join(pdir, ".tenet", "DURUM.md"), "---\ngizlilik: ozel\n---\n# Durum\n- GIZLIDURUM_1\n"
+    yaz(os.path.join(pdir, ".tenetbrain", "DURUM.md"), "---\ngizlilik: ozel\n---\n# Durum\n- GIZLIDURUM_1\n"
         "- F9: Codex denemesi bekliyor GIZLIDURUM_2\n")
     sirli = os.path.join(gecici, "sirli")
-    yaz(os.path.join(sirli, ".tenet", "makbuz", "20261209-020000-claude.md"),
+    yaz(os.path.join(sirli, ".tenetbrain", "makbuz", "20261209-020000-claude.md"),
         "arac: claude\nzaman: 2026-12-09T02:00:00+03:00\nozet: sirli proje isi\n")
     yaz(os.path.join(KOK, "projeler.tsv"), "ad\tyol\tprofil\teklenme\ngizli\t%s\tx\ty\nproje-%s\t%s\tx\ty\n"
         % (pdir, SIR, sirli))
@@ -262,8 +262,8 @@ def _():
         for iz in ("GIZLIMAKBUZ_1", "GIZLIMAKBUZ_2", "GIZLIMADDE_1", "GIZLIDEVAM_1", "GIZLIDURUM_1", "GIZLIDURUM_2", SIR):
             assert iz not in metin, "%s %s icinde" % (iz, ad)
     assert "acik makbuz" in j, "acik makbuz kayboldu"
-    tenet = next(p for p in v["projeler"] if p["ad"] == "Tenet")
-    assert "acik satir" in tenet["durum"] and "son satir" in tenet["durum"], "DURUM ozeti: %s" % tenet["durum"]
+    tenetbrain = next(p for p in v["projeler"] if p["ad"] == "TenetBrain")
+    assert "acik satir" in tenetbrain["durum"] and "son satir" in tenetbrain["durum"], "DURUM ozeti: %s" % tenetbrain["durum"]
     assert v["codex_denemeleri"] == [], "gizli DURUM'dan deneme cikti: %s" % v["codex_denemeleri"]
     assert v["codex_limit"]["durum"] == "açık", "kullanici metni limit sayildi: %s" % v["codex_limit"]
     assert v["codex_limit"]["kullanim"]["yuzde"] == 85, "en yeni oran secilmedi: %s" % v["codex_limit"]["kullanim"]
@@ -272,13 +272,13 @@ def _():
 @sinama("f10_bulgulari")
 def _():
     temizle()
-    yaz(os.path.join(KOK, ".tenet", "DURUM.md"), "---\ngizlilik: hassas\n---\n# Durum\n- hassas satir\n")
-    oturum("m1", "TENET · DAL · kucuk pencere", "/Users/x/Tenet", 3, sayac={"mesaj": 4, "son_kullanim": 100000})
+    yaz(os.path.join(KOK, ".tenetbrain", "DURUM.md"), "---\ngizlilik: hassas\n---\n# Durum\n- hassas satir\n")
+    oturum("m1", "TENETBRAIN · DAL · kucuk pencere", "/Users/x/TenetBrain", 3, sayac={"mesaj": 4, "son_kullanim": 100000})
     yol = os.path.join(OTUR, "a", "b", "local_m1.json")
     d = json.load(open(yol)); d["model"] = "claude-haiku-5-5"; yaz(yol, json.dumps(d))
     v, j, html = uret()
-    tenet = next(p for p in v["projeler"] if p["ad"] == "Tenet")
-    assert "hassas" in tenet["durum"] and "tam metin verilmez" in tenet["durum"], "hassas etiketi aktarilmadi: %s" % tenet["durum"]
+    tenetbrain = next(p for p in v["projeler"] if p["ad"] == "TenetBrain")
+    assert "hassas" in tenetbrain["durum"] and "tam metin verilmez" in tenetbrain["durum"], "hassas etiketi aktarilmadi: %s" % tenetbrain["durum"]
     m1 = [x for x in v["sohbetler"] if "kucuk pencere" in x["baslik"]][0]
     assert m1["baglam_yuzde"] == 50.0, "model penceresi kullanilmadi: %s" % m1["baglam_yuzde"]
     assert panel.zaman_coz("2026-12-09T03:00:00+03:00") == panel.zaman_coz("2026-12-09T00:00:00Z"), "saat dilimi kaydi"

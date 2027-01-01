@@ -1,7 +1,7 @@
 #!/usr/bin/python3
-# PreToolUse kancasi: Tenet kurallarini teknik olarak uygular (eski adi cekirdek-denetim.py; 09.12.2026 Tenet gecisi).
-#  1. Tenet kurulmamis yazilim projesinde (TENET_PROJELER, varsayilan ~/Projects/<proje>) urun kodu dosyasina yazilmaz,
-#     Codex'e yazma izinli is verilmez. Istisna: ~/.claude/hooks/tenet-istisna.txt. tenet-DURAKLAT dosyasi
+# PreToolUse kancasi: TenetBrain kurallarini teknik olarak uygular (eski adi cekirdek-denetim.py; 09.12.2026 TenetBrain gecisi).
+#  1. TenetBrain kurulmamis yazilim projesinde (TENETBRAIN_PROJELER, varsayilan ~/Projects/<proje>) urun kodu dosyasina yazilmaz,
+#     Codex'e yazma izinli is verilmez. Istisna: ~/.claude/hooks/tenetbrain-istisna.txt. tenetbrain-DURAKLAT dosyasi
 #     varken bu zorlama kapali (zorunluluk F8 sonunda kullaniciya sorulur).
 #  2. Model ve efor zorunlulugu yok (kullanici karari 23.12.2026): sohbet ve Codex cagrisinda yazilmazsa aracin
 #     varsayilani gecerlidir. Yazilmis ama taninmayan ad (yazim hatasi) reddedilir ki is bosa gitmesin.
@@ -14,13 +14,13 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tenet_ortak import model_adlari  # noqa: E402
+from tenetbrain_ortak import model_adlari  # noqa: E402
 
-# TENET_* ortam degiskenleri yalniz sinama icindir (~/Tenet/testler/kanca).
-PROJELER = os.environ.get("TENET_PROJELER") or os.path.expanduser("~/Projects")
-HOOKS = os.environ.get("TENET_HOOKS") or os.path.expanduser("~/.claude/hooks")
-ISTISNA = os.path.join(HOOKS, "tenet-istisna.txt")
-DURAKLAT = os.path.join(HOOKS, "tenet-DURAKLAT")
+# TENETBRAIN_* ortam degiskenleri yalniz sinama icindir (~/TenetBrain/testler/kanca).
+PROJELER = os.environ.get("TENETBRAIN_PROJELER") or os.path.expanduser("~/Projects")
+HOOKS = os.environ.get("TENETBRAIN_HOOKS") or os.path.expanduser("~/.claude/hooks")
+ISTISNA = os.path.join(HOOKS, "tenetbrain-istisna.txt")
+DURAKLAT = os.path.join(HOOKS, "tenetbrain-DURAKLAT")
 KOD_UZANTI = {
     ".kt", ".kts", ".java", ".swift", ".m", ".mm", ".h", ".c", ".cc", ".cpp", ".hpp", ".rs", ".go",
     ".py", ".rb", ".php", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".vue", ".svelte", ".dart",
@@ -50,14 +50,14 @@ def claude_model_gecerli(m):
 
 def reddet(sebep):
     try:
-        from tenet_ortak import kuyruga_yaz
-        kuyruga_yaz("tenet-denetim", sebep)
+        from tenetbrain_ortak import kuyruga_yaz
+        kuyruga_yaz("tenetbrain-denetim", sebep)
     except Exception:
         pass
     print(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
         "permissionDecision": "deny",
-        "permissionDecisionReason": "tenet-denetim kancasi: " + sebep,
+        "permissionDecisionReason": "tenetbrain-denetim kancasi: " + sebep,
     }}))
     sys.exit(0)
 
@@ -71,8 +71,8 @@ def istisnalar():
 
 
 def kurulu(yol):
-    """Proje Tenet (ya da gecis surecinde eski cekirdek) ile kurulu mu."""
-    if os.path.isdir(os.path.join(yol, ".tenet")):
+    """Proje TenetBrain (ya da gecis surecinde eski cekirdek) ile kurulu mu."""
+    if os.path.isdir(os.path.join(yol, ".tenetbrain")):
         return True
     return os.path.isfile(os.path.join(yol, "kapi.sh")) and os.path.isdir(os.path.join(yol, "super-cekirdek"))
 
@@ -106,7 +106,7 @@ def kurulum_denetle(yol, neden):
     ist = istisnalar()
     if ist is None or ad in ist or kurulu(kok):
         return
-    reddet("'" + ad + "' projesinde Tenet kurulu degil (" + neden + "). Once tenet becerisini calistir (Skill: tenet; kullanicinin /tenet yazmasi gerekmez); eski v3 kurulumuysa TALIMAT'a sor. Kurulmadan urun "
+    reddet("'" + ad + "' projesinde TenetBrain kurulu degil (" + neden + "). Once tenetbrain becerisini calistir (Skill: tenetbrain; kullanicinin /tenetbrain yazmasi gerekmez); eski v3 kurulumuysa TALIMAT'a sor. Kurulmadan urun "
            "kodu yazilmaz, Codex'e yazma isi verilmez.")
 
 
@@ -131,11 +131,11 @@ BUTCE_VERI = None  # F5: main butce denetimini isaretler; tum denetimler gectikt
 def butce_bak(veri):
     """F5 (T9, denetim O1): projenin bugunku token kullanimi butceyi astiysa: kip 'ret' -> reddet;
     kip 'uyari' (varsayilan) -> yalniz additionalContext uyarisi. TALIMAT oturumu ve hukuk muaf (sayac'ta).
-    ~/Tenet/araclar/sayac.py yalniz yedekler/sayac onbellegini okur; her hata sessizce gecer."""
+    ~/TenetBrain/araclar/sayac.py yalniz yedekler/sayac onbellegini okur; her hata sessizce gecer."""
     try:
-        yol = os.path.expanduser("~/Tenet/araclar")  # kod yeri sabit; veri koku sayac'ta TENET_KOK
+        yol = os.path.expanduser("~/TenetBrain/araclar")  # kod yeri sabit; veri koku sayac'ta TENETBRAIN_KOK
         if yol not in sys.path:
-            sys.path.append(yol)  # sona: buradaki tenet_ortak golgelenmesin
+            sys.path.append(yol)  # sona: buradaki tenetbrain_ortak golgelenmesin
         import sayac
         sonuc = sayac.butce_denetle(veri.get("cwd") or os.getcwd(), oturum=veri.get("session_id"))
     except Exception:

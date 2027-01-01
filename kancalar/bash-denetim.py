@@ -153,7 +153,7 @@ def main():
     if sebep:
         try:
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-            from tenet_ortak import kuyruga_yaz
+            from tenetbrain_ortak import kuyruga_yaz
             kuyruga_yaz("bash-denetim", sebep)
         except Exception:
             pass

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Tenet Tutum kancasi (Claude, F5).
+"""TenetBrain Tutum kancasi (Claude, F5).
 
 PreToolUse:
   Read   -> limit ve offset verilmemis ve dosya okuma_siniri_bayt'tan (varsayilan 256 KB) buyukse ret (T3).
@@ -7,7 +7,7 @@ PreToolUse:
   Agent / mcp__ccd_session__start_session (Opus ya da model verilmemis)
          -> projenin bugunku token kullanimi butceyi asmissa: butce.kip 'uyari' (varsayilan) uyari metni,
             'ret' ise ret (T9). TALIMAT oturumu ve hukuk muaf. Canlida bu yol settings.json'da bagli degil;
-            ayni denetim tenet-denetim.py ve alt-ajan-denetim.py'de. Yalniz yedekler/sayac onbellegini okur;
+            ayni denetim tenetbrain-denetim.py ve alt-ajan-denetim.py'de. Yalniz yedekler/sayac onbellegini okur;
             onbellek yoksa ya da 10 dk'dan eskiyse gecer.
 Stop:
   sayac onbellegi 10 dk'dan eskiyse 'sayac.py gun --sessiz' ayrik surecte baslar (kanca beklemez).
@@ -27,7 +27,7 @@ def reddet(sebep):
     sys.stdout.write(json.dumps({"hookSpecificOutput": {
         "hookEventName": "PreToolUse",
         "permissionDecision": "deny",
-        "permissionDecisionReason": "tenet-tutum kancası: " + sebep,
+        "permissionDecisionReason": "tenetbrain-tutum kancası: " + sebep,
     }}, ensure_ascii=False))
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Tenet gorev kaydi ve projeler arasi acik konular (F9; TASARIM 5-5, E11).
+"""TenetBrain gorev kaydi ve projeler arasi acik konular (F9; TASARIM 5-5, E11).
 
 Kullanim:
   gorev.py ekle "<baslik>" --proje P [--siradaki S] [--bitis B] [--son-tarih YYYY-AA-GG|GG.AA.YYYY]
@@ -13,10 +13,10 @@ Kullanim:
   gorev.py konu kapat <no|metin parcasi>
   gorev.py konu liste [--hepsi] [--json]
 
-Dosyalar: ~/Tenet/gorevler.tsv, ~/Tenet/konular.md (en cok 60 madde; asinca en eski kapalilar
+Dosyalar: ~/TenetBrain/gorevler.tsv, ~/TenetBrain/konular.md (en cok 60 madde; asinca en eski kapalilar
 konular-arsiv.md'ye), gunluk gecikme izi yedekler/gorev-gecikme-son. Hukuk izli metin reddedilir
-(hukuk sureleri songunler dosyasinda kalir; F9 onu okumaz). Her metin tenet_ortak suzgecinden gecer.
-Yollar TENET_KOK ile degisir. Yalniz standart kutuphane, /usr/bin/python3 3.9.
+(hukuk sureleri songunler dosyasinda kalir; F9 onu okumaz). Her metin tenetbrain_ortak suzgecinden gecer.
+Yollar TENETBRAIN_KOK ile degisir. Yalniz standart kutuphane, /usr/bin/python3 3.9.
 """
 import contextlib
 import datetime
@@ -39,7 +39,7 @@ def _yukle(ad, dosya):
     return m
 
 
-ortak = _yukle("tenet_ortak_gorev", "tenet_ortak.py")
+ortak = _yukle("tenetbrain_ortak_gorev", "tenetbrain_ortak.py")
 
 ALANLAR = ("kimlik", "proje", "baslik", "durum", "siradaki", "bitis_olcutu", "son_tarih", "sahip", "guncelleme")
 DURUMLAR = ("acik", "suruyor", "bekliyor", "bitti", "iptal")
@@ -60,7 +60,7 @@ class Ret(Exception):
 
 # ---------------------------------------------------------------- yollar ve zaman
 def yollar():
-    kok = os.environ.get("TENET_KOK") or os.path.expanduser("~/Tenet")
+    kok = os.environ.get("TENETBRAIN_KOK") or os.path.expanduser("~/TenetBrain")
     return {
         "kok": kok,
         "gorevler": os.path.join(kok, "gorevler.tsv"),
@@ -71,8 +71,8 @@ def yollar():
 
 
 def simdi():
-    """Sinamada TENET_SIMDI (ISO) ile sabitlenir."""
-    s = os.environ.get("TENET_SIMDI")
+    """Sinamada TENETBRAIN_SIMDI (ISO) ile sabitlenir."""
+    s = os.environ.get("TENETBRAIN_SIMDI")
     if s:
         return datetime.datetime.fromisoformat(s)
     return datetime.datetime.now().replace(microsecond=0)
@@ -285,11 +285,11 @@ def gecikme_kuyruga(geciken, an=None):
                 return 0
     except OSError:
         pass
-    tenet = _yukle("tenet_gorev", "tenet.py")
+    tenetbrain = _yukle("tenetbrain_gorev", "tenetbrain.py")
     yazilan = 0
     for g in geciken:
-        ok, _ = tenet.hata_ekle("görev gecikti: %s %s (%s): %s" % (g["kimlik"], g["proje"], g["neden"], g["baslik"]),
-                                arac="tenet", kaynak="gorev", kanit=y["gorevler"])
+        ok, _ = tenetbrain.hata_ekle("görev gecikti: %s %s (%s): %s" % (g["kimlik"], g["proje"], g["neden"], g["baslik"]),
+                                arac="tenetbrain", kaynak="gorev", kanit=y["gorevler"])
         yazilan += 1 if ok else 0
     if yazilan == len(geciken):  # kismi basarisizlikta gun isaretlenmez; ertesi cagri yeniden dener
         yaz_atomik(y["gecikme_son"], bugun + "\n")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# kur.sh: Tenet is yurutme paketini bir projeye kurar, gunceller ya da kurulumu dogrular.
+# kur.sh: TenetBrain is yurutme paketini bir projeye kurar, gunceller ya da kurulumu dogrular.
 # Uc yol vardir; her biri once kuru kosuyla (plan) calisir, --uygula ile yapilir:
 #   Yerinde : kur.sh <proje_koku> [--uygula] [--ana-dal <dal>]
 #   Yeni    : kur.sh <bos_klasor> --ilk [--uygula] [--ana-dal <dal>]       git init + ilk commit + kurulum
@@ -11,14 +11,14 @@
 #   --profil <p>      yazilim|oyun|video|icerik (varsayilan: manifestteki, yoksa yazilim); manifest ve AGENTS.md'ye yazilir
 #   --github          kurulumu commit'ler; ANA KURAL denetimi gecerse gh ile PRIVATE depo acar ve push eder
 #                     (var olan origin yalniz github.com/<GH_ORG>/ ve PRIVATE ise push edilir)
-#   --guncelle        yerinde kipte var olan betikleri degistirmeye ve eski v3 kurulumunu (kapi.sh var, .tenet/ yok)
+#   --guncelle        yerinde kipte var olan betikleri degistirmeye ve eski v3 kurulumunu (kapi.sh var, .tenetbrain/ yok)
 #                     yukseltmeye izin verir; verilmezse --uygula cikis 3 (yalniz TALIMAT ya da kullanici karariyla)
-# Projeye yazilanlar: betikler, manifest.json, aktif-moduller.txt, .gitignore satirlari, tenet/ (kart, roller,
-#   ayrinti, profil betikleri), AGENTS.md (en cok 1500 bayt), CLAUDE.md (@AGENTS.md), .tenet/DURUM.md (revizyon 1).
-# Sablonlar: $TENET_SABLON (varsayilan ~/Tenet/sablonlar), yoksa paketin sablonlar/proje/ kopyasi.
-# Hukuk klasoru (TENET_HUKUK_KOK, varsayilan /Volumes/ORNEK-DISK/ORNEK-HUKUK), .hukuk isaretli klasor ve hukuka hizmet eden
-#   araclar (TENET_HUKUK_KOMSU ad listesi ya da adinda 'hukuk' gecen klasor) reddedilir; Tenet deposu (~/Tenet) da.
-# Kayit: ~/Tenet/araclar/tenet.py proje ekle (TENET_PY ile degisir; TENET_PY=yok atlar; komut yoksa uyari).
+# Projeye yazilanlar: betikler, manifest.json, aktif-moduller.txt, .gitignore satirlari, tenetbrain/ (kart, roller,
+#   ayrinti, profil betikleri), AGENTS.md (en cok 1500 bayt), CLAUDE.md (@AGENTS.md), .tenetbrain/DURUM.md (revizyon 1).
+# Sablonlar: $TENETBRAIN_SABLON (varsayilan ~/TenetBrain/sablonlar), yoksa paketin sablonlar/proje/ kopyasi.
+# Hukuk klasoru (TENETBRAIN_HUKUK_KOK, varsayilan /Volumes/ORNEK-DISK/ORNEK-HUKUK), .hukuk isaretli klasor ve hukuka hizmet eden
+#   araclar (TENETBRAIN_HUKUK_KOMSU ad listesi ya da adinda 'hukuk' gecen klasor) reddedilir; TenetBrain deposu (~/TenetBrain) da.
+# Kayit: ~/TenetBrain/araclar/tenetbrain.py proje ekle (TENETBRAIN_PY ile degisir; TENETBRAIN_PY=yok atlar; komut yoksa uyari).
 # Not: kapi unit_test komutunun sonuna test dosyasi yolunu ekler; komut bunu kabul etmeli (gerekirse sarmalayici betik).
 # Cikis: 0 tamam, 1 dogrulama basarisiz, 2 kullanim/ortam hatasi, 3 hedef uygun degil
 set -euo pipefail
@@ -62,8 +62,8 @@ icloud_mu() {
   esac
   return 1
 }
-# Hukuk Tenet disidir: hukuk klasoru altinda ya da .hukuk isaretli klasorde kurulum yapilmaz
-HUKUK_KOK="${TENET_HUKUK_KOK:-/Volumes/ORNEK-DISK/ORNEK-HUKUK}"
+# Hukuk TenetBrain disidir: hukuk klasoru altinda ya da .hukuk isaretli klasorde kurulum yapilmaz
+HUKUK_KOK="${TENETBRAIN_HUKUK_KOK:-/Volumes/ORNEK-DISK/ORNEK-HUKUK}"
 HUKUK_GERCEK="$(cd "$HUKUK_KOK" 2>/dev/null && pwd -P || echo "$HUKUK_KOK")"
 hukuk_mu() {
   case "$1" in "$HUKUK_KOK"|"$HUKUK_KOK/"*|"$HUKUK_GERCEK"|"$HUKUK_GERCEK/"*) return 0 ;; esac
@@ -71,7 +71,7 @@ hukuk_mu() {
   return 1
 }
 # Hukuka hizmet eden araclar (git deposu olmasalar da): ad listesi ya da adinda 'hukuk' gecen klasor
-HUKUK_KOMSU="${TENET_HUKUK_KOMSU:-ornek-arac-a ornek-arac-b ornek-arac-c ornek-arac-d}"
+HUKUK_KOMSU="${TENETBRAIN_HUKUK_KOMSU:-ornek-arac-a ornek-arac-b ornek-arac-c ornek-arac-d}"
 hukuk_komsu_mu() {
   local ad a
   ad="$(basename "$1" | tr '[:upper:]' '[:lower:]')"
@@ -79,24 +79,24 @@ hukuk_komsu_mu() {
   for a in $HUKUK_KOMSU; do [ "$ad" != "$a" ] || return 0; done
   return 1
 }
-hukuk_mu "$HEDEF" && { echo "REDDEDILDI: hukuk klasoru ya da .hukuk isaretli klasor Tenet'e girmez ($HEDEF)" >&2; exit 3; }
-hukuk_komsu_mu "$HEDEF" && { echo "REDDEDILDI: hukuka hizmet eden arac klasoru Tenet'e girmez ($HEDEF)" >&2; exit 3; }
-# Tenet ortak beyin deposuna (ve altina) is yurutme paketi kurulmaz
-BEYIN_GERCEK="$(cd "${TENET_BEYIN_KOK:-$EV/Tenet}" 2>/dev/null && pwd -P || true)"
+hukuk_mu "$HEDEF" && { echo "REDDEDILDI: hukuk klasoru ya da .hukuk isaretli klasor TenetBrain'e girmez ($HEDEF)" >&2; exit 3; }
+hukuk_komsu_mu "$HEDEF" && { echo "REDDEDILDI: hukuka hizmet eden arac klasoru TenetBrain'e girmez ($HEDEF)" >&2; exit 3; }
+# TenetBrain ortak beyin deposuna (ve altina) is yurutme paketi kurulmaz
+BEYIN_GERCEK="$(cd "${TENETBRAIN_BEYIN_KOK:-$EV/TenetBrain}" 2>/dev/null && pwd -P || true)"
 if [ -n "$BEYIN_GERCEK" ]; then
-  case "$HEDEF" in "$BEYIN_GERCEK"|"$BEYIN_GERCEK/"*) echo "REDDEDILDI: Tenet deposunun kendisi ($HEDEF); paket buraya kurulmaz" >&2; exit 3 ;; esac
+  case "$HEDEF" in "$BEYIN_GERCEK"|"$BEYIN_GERCEK/"*) echo "REDDEDILDI: TenetBrain deposunun kendisi ($HEDEF); paket buraya kurulmaz" >&2; exit 3 ;; esac
 fi
-# Tenet istisna listesi (kancanin listesi): listedeki proje klasorune yerinde kurulum yapilmaz (calisan isler)
-ISTISNA_DOSYA="${TENET_ISTISNA:-$EV/.claude/hooks/tenet-istisna.txt}"
+# TenetBrain istisna listesi (kancanin listesi): listedeki proje klasorune yerinde kurulum yapilmaz (calisan isler)
+ISTISNA_DOSYA="${TENETBRAIN_ISTISNA:-$EV/.claude/hooks/tenetbrain-istisna.txt}"
 istisna_mu() { [ -f "$ISTISNA_DOSYA" ] && grep -v '^#' "$ISTISNA_DOSYA" | sed 's/[[:space:]]*$//' | grep -qxF -- "$(basename "$1")"; }
 if [ "$HAZIRLIK" != "kopya" ] && istisna_mu "$HEDEF"; then
-  echo "REDDEDILDI: '$(basename "$HEDEF")' Tenet istisna listesinde ($ISTISNA_DOSYA); calisan projeye kurulmaz. Gerekirse kopya yolu: --kopya <yeni_kok>" >&2; exit 3
+  echo "REDDEDILDI: '$(basename "$HEDEF")' TenetBrain istisna listesinde ($ISTISNA_DOSYA); calisan projeye kurulmaz. Gerekirse kopya yolu: --kopya <yeni_kok>" >&2; exit 3
 fi
-SABLON_KOK="${TENET_SABLON:-$EV/Tenet/sablonlar}"
+SABLON_KOK="${TENETBRAIN_SABLON:-$EV/TenetBrain/sablonlar}"
 sablon() { if [ -f "$SABLON_KOK/$1" ]; then echo "$SABLON_KOK/$1"; else echo "$PAKET/sablonlar/proje/$1"; fi; }
-TENET_PY="${TENET_PY:-$EV/Tenet/araclar/tenet.py}"
+TENETBRAIN_PY="${TENETBRAIN_PY:-$EV/TenetBrain/araclar/tenetbrain.py}"
 PYB=/usr/bin/python3; [ -x "$PYB" ] || PYB=python3
-GH_ORG="${TENET_GITHUB_ORG:-ornek-hesap}"
+GH_ORG="${TENETBRAIN_GITHUB_ORG:-ornek-hesap}"
 AGENTS_TAVAN=1500
 command -v git >/dev/null && command -v python3 >/dev/null && command -v shasum >/dev/null \
   || { echo "HATA: git, python3 ve shasum gerekli" >&2; exit 2; }
@@ -147,12 +147,12 @@ if [ "$HAZIRLIK" = "ilk" ]; then
   git check-ref-format --branch "$ANA_DAL" >/dev/null 2>&1 || uygun_degil "gecersiz ana dal adi: $ANA_DAL"
   git config user.email >/dev/null 2>&1 || { echo "HATA: git user.email tanimsiz" >&2; exit 2; }
   if [ "$KIP" = "kuru" ]; then
-    echo "Tenet $ETIKET: yeni proje"
+    echo "TenetBrain $ETIKET: yeni proje"
     echo "Hedef: $HEDEF  (ana dal: $ANA_DAL)"
     echo "Plan:"
     echo "  git init -b $ANA_DAL ve ilk commit (.gitignore)"
-    echo "  ardindan kurulum: betikler, manifest taslagi (yigin: bilinmiyor, profil: ${PROFIL_IN:-yazilim}), aktif liste, tenet/"
-    echo "  AGENTS.md (sablondan, en cok $AGENTS_TAVAN bayt), CLAUDE.md (@AGENTS.md), .tenet/DURUM.md (revizyon 1), .gitignore satirlari"
+    echo "  ardindan kurulum: betikler, manifest taslagi (yigin: bilinmiyor, profil: ${PROFIL_IN:-yazilim}), aktif liste, tenetbrain/"
+    echo "  AGENTS.md (sablondan, en cok $AGENTS_TAVAN bayt), CLAUDE.md (@AGENTS.md), .tenetbrain/DURUM.md (revizyon 1), .gitignore satirlari"
     [ "$GITHUB" = 0 ] || echo "  GITHUB: kurulum commit'lenir; ANA KURAL gecerse gh repo create $GH_ORG/$(basename "$HEDEF") --private --source --push"
     echo "KURU KOSU: hicbir dosya degismedi. Uygulamak icin: $0 $HEDEF --ilk --uygula --ana-dal $ANA_DAL${PROFIL_IN:+ --profil $PROFIL_IN}$( [ "$GITHUB" = 0 ] || echo ' --github')"
     exit 0
@@ -179,18 +179,18 @@ if [ "$HAZIRLIK" = "kopya" ]; then
   [ -d "$KOPYA_UST" ] || uygun_degil "kopyanin ust klasoru yok: $KOPYA_UST"
   KOPYA="$(cd "$KOPYA_UST" && pwd -P)/$(basename "$KOPYA_IN")"
   if [ -n "$BEYIN_GERCEK" ]; then
-    case "$KOPYA" in "$BEYIN_GERCEK"|"$BEYIN_GERCEK/"*) echo "REDDEDILDI: kopya Tenet deposunun icine acilamaz ($KOPYA)" >&2; exit 3 ;; esac
+    case "$KOPYA" in "$BEYIN_GERCEK"|"$BEYIN_GERCEK/"*) echo "REDDEDILDI: kopya TenetBrain deposunun icine acilamaz ($KOPYA)" >&2; exit 3 ;; esac
   fi
   icloud_mu "$KOPYA" && uygun_degil "kopya iCloud ile esitlenen klasore acilamaz ($KOPYA)"
   { hukuk_mu "$KOPYA" || hukuk_komsu_mu "$KOPYA"; } && { echo "REDDEDILDI: kopya hukuk klasorune acilamaz ($KOPYA)" >&2; exit 3; }
-  istisna_mu "$KOPYA" && { echo "REDDEDILDI: kopya adi '$(basename "$KOPYA")' Tenet istisna listesinde; baska ad verin" >&2; exit 3; }
+  istisna_mu "$KOPYA" && { echo "REDDEDILDI: kopya adi '$(basename "$KOPYA")' TenetBrain istisna listesinde; baska ad verin" >&2; exit 3; }
   case "$KOPYA" in "$KAYNAK"|"$KAYNAK/"*) uygun_degil "kopya kaynagin icinde olamaz" ;; esac
   GEREKEN_KB="$(( $(du -sk "$KAYNAK/.git" | awk '{print $1}') * 3 + 102400 ))"
   BOS_KB="$(df -Pk "$KOPYA_UST" | awk 'NR==2 {print $4}')"
   canli_is_tara "$KAYNAK"
   IZLENMEYEN="$(git -C "$KAYNAK" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
   if [ "$KIP" = "kuru" ]; then
-    echo "Tenet $ETIKET: kopya ile kurulum"
+    echo "TenetBrain $ETIKET: kopya ile kurulum"
     echo "Kaynak: $KAYNAK (dokunulmaz; yalniz okunur)"
     echo "Kopya:  $KOPYA  (ana dal: $ANA_DAL @ ${KAYNAK_SHA:0:12})"
     [ "$ANA_DAL_BELIRSIZ" = 0 ] || echo "UYARI: ana dal belirsiz (kaynak kokte '$ANA_DAL' acik); dogru dal degilse --ana-dal ile belirtin"
@@ -233,14 +233,14 @@ ANA_DAL_BASKA="$(git -C "$HEDEF" worktree list --porcelain | awk -v d="refs/head
 if [ "$HAZIRLIK" = "yerinde" ] && [ "$KIP" != "dogrula" ]; then canli_is_tara "$HEDEF"; fi
 
 BETIKLER="kapi.sh entegrasyon.sh durum_yaz.sh is_agaci.sh"
-# .gitignore: cekirdek satirlar dogrulamada zorunlu; sablondaki ek satirlar (ornek .tenet/makbuz/) eski kurulumda uyari
+# .gitignore: cekirdek satirlar dogrulamada zorunlu; sablondaki ek satirlar (ornek .tenetbrain/makbuz/) eski kurulumda uyari
 GI_CEKIRDEK=("kanit/" ".kapi/" "durum.tsv" ".durum.lock" ".entegrasyon.lock" ".env*" "*.pem" "*.key")
 GI=("${GI_CEKIRDEK[@]}")
 while IFS= read -r s; do
   case "$s" in ""|"#"*) continue ;; esac
   case " ${GI[*]} " in *" $s "*) ;; *) GI+=("$s") ;; esac
 done < "$(sablon gitignore)"
-BELGE_KLASOR="tenet"
+BELGE_KLASOR="tenetbrain"
 # Eski v3 belge klasoru: geriye uyumlu tanınır, silinmez (kur.sh ad temizligi taramasinda izinli dosyadir)
 ESKI_KLASOR="super-cekirdek"
 
@@ -262,7 +262,7 @@ VIDEO = (".mp4", ".mov", ".mkv", ".prproj", ".fcpxml", ".drp", ".kdenlive", ".ml
 OYUN_DOSYA = ("project.godot", "ProjectSettings/ProjectVersion.txt")
 yollar = []
 for kd, dz, ds in os.walk(k):
-    dz[:] = [d for d in dz if not d.startswith(".") and d not in ("node_modules", "tenet", "kanit", "build", "dist")]
+    dz[:] = [d for d in dz if not d.startswith(".") and d not in ("node_modules", "tenetbrain", "kanit", "build", "dist")]
     for d in ds:
         yollar.append(os.path.relpath(os.path.join(kd, d), k))
     if len(yollar) > 5000:
@@ -299,9 +299,9 @@ else PROFIL="$(profil_cikar)"; PROFIL_KAYNAK="cikarim"; fi
 case "$PROFIL" in yazilim|oyun|video|icerik) ;; *) uygun_degil "manifestte gecersiz profil: $PROFIL (--profil ile duzeltin)" ;; esac
 profil_kapi_metni() { case "$1" in
   yazilim) echo 'yok; yazılım kapısı (`kapi.sh`, `entegrasyon.sh`) yeterli' ;;
-  oyun) echo '`tenet/profil/profil_kapi.sh` (varlık denetimi), yazılım kapısına ek' ;;
-  video) echo '`tenet/profil/profil_kapi.sh` (süre, çözünürlük, ses, altyazı, render hatasız)' ;;
-  icerik) echo '`tenet/profil/profil_kapi.sh` (biçim ve kaynak; hukuk hariç)' ;;
+  oyun) echo '`tenetbrain/profil/profil_kapi.sh` (varlık denetimi), yazılım kapısına ek' ;;
+  video) echo '`tenetbrain/profil/profil_kapi.sh` (süre, çözünürlük, ses, altyazı, render hatasız)' ;;
+  icerik) echo '`tenetbrain/profil/profil_kapi.sh` (biçim ve kaynak; hukuk hariç)' ;;
 esac; }
 sablon_doldur() { # $1 sablon dosyasi -> stdout
   python3 - "$1" "$(basename "$HEDEF")" "$PROFIL" "$(profil_kapi_metni "$PROFIL")" "$ANA_DAL" "$(date '+%Y-%m-%dT%H:%M:%S%z')" <<'PY2'
@@ -316,8 +316,8 @@ AGENTS_YENI="$(sablon_doldur "$(sablon AGENTS.md)")"
 AGENTS_BOY="$(printf '%s\n' "$AGENTS_YENI" | wc -c | tr -d ' ')"
 [ "$AGENTS_BOY" -le "$AGENTS_TAVAN" ] || uygun_degil "AGENTS.md sablonu tavani asiyor ($AGENTS_BOY > $AGENTS_TAVAN bayt): $(sablon AGENTS.md)"
 kayit_durumu() {
-  if [ "$TENET_PY" = "yok" ] || [ ! -f "$TENET_PY" ]; then echo "ATLA (tenet.py yok: $TENET_PY)"
-  elif ! grep -q 'proje ekle' "$TENET_PY"; then echo "ATLA (tenet.py 'proje ekle' desteklemiyor)"
+  if [ "$TENETBRAIN_PY" = "yok" ] || [ ! -f "$TENETBRAIN_PY" ]; then echo "ATLA (tenetbrain.py yok: $TENETBRAIN_PY)"
+  elif ! grep -q 'proje ekle' "$TENETBRAIN_PY"; then echo "ATLA (tenetbrain.py 'proje ekle' desteklemiyor)"
   else echo "KAYIT"; fi
 }
 # Ornek dosyalar (.env.example gibi) gizli sayilmaz
@@ -332,7 +332,7 @@ ana_kural() { # bos cikti: gecti
   grep -qxF '.env*' "$HEDEF/.gitignore" 2>/dev/null || echo ".gitignore'da .env* yok"
 }
 
-# Var olan origin yalniz github.com/<GH_ORG>/ altinda olabilir (TENET: ornek-hesap altinda PRIVATE depo)
+# Var olan origin yalniz github.com/<GH_ORG>/ altinda olabilir (TENETBRAIN: ornek-hesap altinda PRIVATE depo)
 origin_urlleri() { # origin'in butun fetch ve push adresleri (pushurl dahil), tekrarsiz
   { git -C "$HEDEF" remote get-url --all origin; git -C "$HEDEF" remote get-url --push --all origin; } 2>/dev/null | awk 'NF && !g[$0]++'
 }
@@ -411,7 +411,7 @@ PY
 }
 
 # 3. Plan
-echo "Tenet $ETIKET kurulumu"
+echo "TenetBrain $ETIKET kurulumu"
 echo "Hedef: $HEDEF  (ana dal: $ANA_DAL, yigin: $YIGIN)"
 MS="$(mevcut_surum)"
 if [ -n "$MS" ]; then echo "Mevcut kurulum: v$MS"; else echo "Mevcut kurulum: yok"; fi
@@ -448,15 +448,15 @@ print("OK %d modul" % len(m["modules"]))' || true)"
     grep -qxF -- "$s" "$HEDEF/.gitignore" 2>/dev/null && echo "  OK    .gitignore: $s" || echo "  UYARI .gitignore: $s yok (eski kurulum; yerinde guncelleme ekler)"
   done
   git -C "$HEDEF" cat-file -e "refs/heads/$ANA_DAL:aktif-moduller.txt" 2>/dev/null; bildir $? "aktif-moduller.txt ana dalda"
-  if [ -f "$HEDEF/$BELGE_KLASOR/TENET-IS.md" ] && [ -d "$HEDEF/$BELGE_KLASOR/roller" ]; then bildir 0 "$BELGE_KLASOR/ calisma karti ve rol kartlari"
+  if [ -f "$HEDEF/$BELGE_KLASOR/TENETBRAIN-IS.md" ] && [ -d "$HEDEF/$BELGE_KLASOR/roller" ]; then bildir 0 "$BELGE_KLASOR/ calisma karti ve rol kartlari"
   elif [ -d "$HEDEF/$ESKI_KLASOR" ]; then echo "  UYARI eski v3 belge klasoru ($ESKI_KLASOR/) var, $BELGE_KLASOR/ yok; gecis icin yerinde guncelleme: $0 $HEDEF --uygula"
   else bildir 1 "$BELGE_KLASOR/ calisma karti ve rol kartlari"; fi
-  [ ! -d "$HEDEF/$ESKI_KLASOR" ] || [ ! -f "$HEDEF/$BELGE_KLASOR/TENET-IS.md" ] || echo "  UYARI eski $ESKI_KLASOR/ klasoru duruyor; artik kullanilmaz, inceleyip elle kaldirin (git rm -r $ESKI_KLASOR)"
+  [ ! -d "$HEDEF/$ESKI_KLASOR" ] || [ ! -f "$HEDEF/$BELGE_KLASOR/TENETBRAIN-IS.md" ] || echo "  UYARI eski $ESKI_KLASOR/ klasoru duruyor; artik kullanilmaz, inceleyip elle kaldirin (git rm -r $ESKI_KLASOR)"
   case "${MEVCUT_PROFIL:-yazilim}" in yazilim|oyun|video|icerik) bildir 0 "profil: ${MEVCUT_PROFIL:-yazilim (varsayilan)}" ;; *) bildir 1 "profil gecersiz: $MEVCUT_PROFIL" ;; esac
   if [ -f "$HEDEF/AGENTS.md" ]; then
     B="$(wc -c < "$HEDEF/AGENTS.md" | tr -d ' ')"; [ "$B" -le "$AGENTS_TAVAN" ]; bildir $? "AGENTS.md $B bayt (tavan $AGENTS_TAVAN)"
   else echo "  UYARI AGENTS.md yok (eski kurulum; yerinde guncelleme yazar)"; fi
-  [ -f "$HEDEF/.tenet/DURUM.md" ] && echo "  OK    .tenet/DURUM.md var" || echo "  UYARI .tenet/DURUM.md yok (eski kurulum; yerinde guncelleme yazar)"
+  [ -f "$HEDEF/.tenetbrain/DURUM.md" ] && echo "  OK    .tenetbrain/DURUM.md var" || echo "  UYARI .tenetbrain/DURUM.md yok (eski kurulum; yerinde guncelleme yazar)"
   [ -z "$(git -C "$HEDEF" ls-files | grep -iE '(^|/)\.env|\.pem$|\.key$' | grep -viE "$ORNEK_DESEN" || true)" ]; bildir $? "depoda .env, .pem, .key yok (ornek dosyalar haric)"
   if [ "$HATA" = 0 ]; then echo "DOGRULAMA: TAMAM"; exit 0; else echo "DOGRULAMA: BASARISIZ"; exit 1; fi
 fi
@@ -468,9 +468,9 @@ for b in $BETIKLER; do
   elif cmp -s "$HEDEF/$b" "$PAKET/betikler/$b"; then PLAN+=("AYNI      $b")
   else PLAN+=("GUNCELLE  $b (v${MS:-?} -> v$SURUM)"); BETIK_GUNCELLE=$((BETIK_GUNCELLE + 1)); fi
 done
-# Eski v3 kurulumu: kapi.sh var ama .tenet/ yok (calisan proje olabilir); bayraksiz yukseltilmez
+# Eski v3 kurulumu: kapi.sh var ama .tenetbrain/ yok (calisan proje olabilir); bayraksiz yukseltilmez
 ESKI_KURULUM=0
-[ ! -f "$HEDEF/kapi.sh" ] || [ -d "$HEDEF/.tenet" ] || ESKI_KURULUM=1
+[ ! -f "$HEDEF/kapi.sh" ] || [ -d "$HEDEF/.tenetbrain" ] || ESKI_KURULUM=1
 GUNCELLE_GEREK=0
 if [ "$HAZIRLIK" = "yerinde" ] && { [ "$ESKI_KURULUM" = 1 ] || [ "$BETIK_GUNCELLE" -gt 0 ]; }; then GUNCELLE_GEREK=1; fi
 if [ -f "$HEDEF/manifest.json" ]; then
@@ -492,23 +492,23 @@ EKLENECEK=""
 EKLENECEK=()
 for s in "${GI[@]}"; do grep -qxF -- "$s" "$HEDEF/.gitignore" 2>/dev/null || EKLENECEK+=("$s"); done
 [ "${#EKLENECEK[@]}" -gt 0 ] && PLAN+=("EKLE      .gitignore: ${EKLENECEK[*]}") || PLAN+=("AYNI      .gitignore")
-PLAN+=("YAZ       $BELGE_KLASOR/ (TENET-IS.md, roller/, AYRINTI-v4.md, KURTARMA-YONERGESI.md, profil/, denetim-karti.md, SURUM, KURULUM.md)")
+PLAN+=("YAZ       $BELGE_KLASOR/ (TENETBRAIN-IS.md, roller/, AYRINTI-v4.md, KURTARMA-YONERGESI.md, profil/, denetim-karti.md, SURUM, KURULUM.md)")
 AGENTS_PROFIL_DEGIS=0
 if [ ! -f "$HEDEF/AGENTS.md" ]; then PLAN+=("YENI      AGENTS.md ($AGENTS_BOY bayt, tavan $AGENTS_TAVAN; sablon: $(sablon AGENTS.md))")
 else
   AP="$(sed -n 's/^profil: *//p' "$HEDEF/AGENTS.md" | head -1)"
   if [ -n "$AP" ] && [ "$AP" != "$PROFIL" ]; then AGENTS_PROFIL_DEGIS=1; PLAN+=("GUNCELLE  AGENTS.md (yalniz profil ve Ek kapı satirlari: $AP -> $PROFIL)")
   else PLAN+=("KORU      AGENTS.md (projenin dosyasi)"); fi
-  grep -q 'Tenet/TENET.md' "$HEDEF/AGENTS.md" || PLAN+=("UYARI     AGENTS.md Tenet acilis satirini icermiyor; elle ekleyin: Önce ~/Tenet/TENET.md ve .tenet/DURUM.md oku")
+  grep -q 'TenetBrain/TENETBRAIN.md' "$HEDEF/AGENTS.md" || PLAN+=("UYARI     AGENTS.md TenetBrain acilis satirini icermiyor; elle ekleyin: Önce ~/TenetBrain/TENETBRAIN.md ve .tenetbrain/DURUM.md oku")
   [ "$(wc -c < "$HEDEF/AGENTS.md" | tr -d ' ')" -le "$AGENTS_TAVAN" ] || PLAN+=("UYARI     AGENTS.md tavani ($AGENTS_TAVAN bayt) asiyor; kisaltin")
 fi
 if [ ! -f "$HEDEF/CLAUDE.md" ]; then PLAN+=("YENI      CLAUDE.md (@AGENTS.md)")
 elif grep -qxF '@AGENTS.md' "$HEDEF/CLAUDE.md"; then PLAN+=("AYNI      CLAUDE.md")
 else PLAN+=("UYARI     CLAUDE.md var, @AGENTS.md satiri yok; dosyaya dokunulmaz, elle ekleyin"); fi
-[ -f "$HEDEF/.tenet/DURUM.md" ] && PLAN+=("KORU      .tenet/DURUM.md") || PLAN+=("YENI      .tenet/DURUM.md (revizyon 1)")
+[ -f "$HEDEF/.tenetbrain/DURUM.md" ] && PLAN+=("KORU      .tenetbrain/DURUM.md") || PLAN+=("YENI      .tenetbrain/DURUM.md (revizyon 1)")
 [ ! -d "$HEDEF/$ESKI_KLASOR" ] || PLAN+=("ESKI      $ESKI_KLASOR/ korunur (silinmez); gecis notu $BELGE_KLASOR/KURULUM.md'ye yazilir, inceleyip elle kaldirin")
 KD="$(kayit_durumu)"
-[ "$KD" = "KAYIT" ] && PLAN+=("KAYIT     tenet.py proje ekle $HEDEF --profil $PROFIL") || PLAN+=("KAYIT     $KD")
+[ "$KD" = "KAYIT" ] && PLAN+=("KAYIT     tenetbrain.py proje ekle $HEDEF --profil $PROFIL") || PLAN+=("KAYIT     $KD")
 if [ "$GITHUB" = 1 ]; then
   if git -C "$HEDEF" remote get-url origin >/dev/null 2>&1; then PLAN+=("GITHUB    kurulum commit'i; ANA KURAL gecerse ve GitHub origin PRIVATE ise: git push -u origin $ANA_DAL (origin zaten var)")
   else PLAN+=("GITHUB    kurulum commit'i; ANA KURAL gecerse: gh repo create $GH_ORG/$(basename "$HEDEF") --private --source $HEDEF --remote origin --push"); fi
@@ -524,11 +524,11 @@ if [ "$KIP" = "kuru" ]; then
   [ -z "$KIRLI" ] || echo "UYARI: calisma agacinda commit'lenmemis degisiklik var; --uygula oncesi commit'leyin ya da saklayin"
   [ "$ANA_DAL_BELIRSIZ" = 0 ] || echo "UYARI: ana dal belirsiz (kokte '$ANA_DAL' acik); --uygula icin --ana-dal ile belirtin"
   [ -z "$ANA_DAL_BASKA" ] || echo "UYARI: ana dal '$ANA_DAL' baska klasorde acik ($ANA_DAL_BASKA); yerinde kurulum icin kok ana dalda olmali"
-  [ "$ESKI_KURULUM" = 0 ] || echo "UYARI: eski v3 kurulumu (kapi.sh v${MS:-?} var, .tenet/ yok); calisan proje olabilir. Kendiliginden yukseltilmez: yalniz TALIMAT ya da kullanici karariyla --guncelle"
+  [ "$ESKI_KURULUM" = 0 ] || echo "UYARI: eski v3 kurulumu (kapi.sh v${MS:-?} var, .tenetbrain/ yok); calisan proje olabilir. Kendiliginden yukseltilmez: yalniz TALIMAT ya da kullanici karariyla --guncelle"
   [ "$BETIK_GUNCELLE" = 0 ] || [ "$HAZIRLIK" != "yerinde" ] || echo "UYARI: $BETIK_GUNCELLE betik degisecek (GUNCELLE); --guncelle olmadan --uygula cikis 3"
   if [ -n "$CANLI_SATIRLAR" ]; then printf 'Canli is belirtileri:\n%b' "$CANLI_SATIRLAR"; fi
   if [ "$CANLI_IS" = 1 ] || [ -n "$ANA_DAL_BASKA" ] || [ "$ANA_DAL_BELIRSIZ" = 1 ]; then
-    echo "ONERI: projeye dokunmadan kurmak icin kopya yolu: $0 $HEDEF --kopya ${HEDEF}-tenet --ana-dal <dal>"
+    echo "ONERI: projeye dokunmadan kurmak icin kopya yolu: $0 $HEDEF --kopya ${HEDEF}-tenetbrain --ana-dal <dal>"
   fi
   if [ "$ANA_DAL_BELIRSIZ" = 1 ]; then DAL_ONERI="<dal>"; else DAL_ONERI="$ANA_DAL"; fi
   echo "KURU KOSU: hicbir dosya degismedi. Uygulamak icin: $0 $HEDEF --uygula --ana-dal $DAL_ONERI --profil $PROFIL$( [ "$GITHUB" = 0 ] || echo ' --github')$( [ "$GUNCELLE_GEREK" = 0 ] || echo ' --guncelle (yalniz TALIMAT ya da kullanici karariyla)')"
@@ -543,7 +543,7 @@ if [ "$HAZIRLIK" = "yerinde" ]; then
 fi
 [ -z "$KIRLI" ] || uygun_degil "calisma agacinda commit'lenmemis degisiklik var; once commit'leyin ya da saklayin"
 if [ "$GUNCELLE_GEREK" = 1 ] && [ "$GUNCELLE_IZIN" = 0 ]; then
-  [ "$ESKI_KURULUM" = 0 ] || uygun_degil "eski v3 kurulumu (kapi.sh var, .tenet/ yok); yukseltme yalniz --guncelle ile (TALIMAT ya da kullanici karari)"
+  [ "$ESKI_KURULUM" = 0 ] || uygun_degil "eski v3 kurulumu (kapi.sh var, .tenetbrain/ yok); yukseltme yalniz --guncelle ile (TALIMAT ya da kullanici karari)"
   uygun_degil "$BETIK_GUNCELLE var olan betik degisecek; yalniz --guncelle ile (TALIMAT ya da kullanici karari)"
 fi
 if [ "$GITHUB" = 1 ] && ! origin_uygun; then
@@ -577,16 +577,16 @@ fi
 touch "$HEDEF/.gitignore"
 if [ "${#EKLENECEK[@]}" -gt 0 ]; then
   [ -z "$(tail -c1 "$HEDEF/.gitignore")" ] || echo >> "$HEDEF/.gitignore"
-  echo "# Tenet" >> "$HEDEF/.gitignore"
+  echo "# TenetBrain" >> "$HEDEF/.gitignore"
   for s in "${EKLENECEK[@]}"; do printf '%s\n' "$s" >> "$HEDEF/.gitignore"; done
 fi
 mkdir -p "$HEDEF/$BELGE_KLASOR/roller" "$HEDEF/$BELGE_KLASOR/profil"
-cp "$PAKET/TENET-IS.md" "$PAKET/SURUM" "$HEDEF/$BELGE_KLASOR/"
+cp "$PAKET/TENETBRAIN-IS.md" "$PAKET/SURUM" "$HEDEF/$BELGE_KLASOR/"
 cp "$PAKET/roller/"*.md "$HEDEF/$BELGE_KLASOR/roller/"
 # Ayrinti projeye kopyalanir; kartlardaki paket yolu proje ici yola cevrilir (proje paket bagi olmadan da okunur)
 cp "$PAKET/belgeler/AYRINTI-v4.md" "$PAKET/belgeler/KURTARMA-YONERGESI.md" "$HEDEF/$BELGE_KLASOR/"
-for f in "$HEDEF/$BELGE_KLASOR/TENET-IS.md" "$HEDEF/$BELGE_KLASOR/roller/"*.md; do
-  sed -i '' 's|~/Tenet/paket/belgeler/|'"$BELGE_KLASOR"'/|g' "$f"
+for f in "$HEDEF/$BELGE_KLASOR/TENETBRAIN-IS.md" "$HEDEF/$BELGE_KLASOR/roller/"*.md; do
+  sed -i '' 's|~/TenetBrain/paket/belgeler/|'"$BELGE_KLASOR"'/|g' "$f"
 done
 cp "$PAKET/betikler/profil/"* "$HEDEF/$BELGE_KLASOR/profil/"; chmod +x "$HEDEF/$BELGE_KLASOR/profil/"*.sh
 [ -f "$HEDEF/AGENTS.md" ] || printf '%s\n' "$AGENTS_YENI" > "$HEDEF/AGENTS.md"
@@ -600,12 +600,12 @@ open(p, "w", encoding="utf-8").write(t)
 PY
 fi
 [ -f "$HEDEF/CLAUDE.md" ] || printf '@AGENTS.md\n' > "$HEDEF/CLAUDE.md"
-if [ ! -f "$HEDEF/.tenet/DURUM.md" ]; then mkdir -p "$HEDEF/.tenet"; sablon_doldur "$(sablon DURUM.md)" > "$HEDEF/.tenet/DURUM.md"; fi
+if [ ! -f "$HEDEF/.tenetbrain/DURUM.md" ]; then mkdir -p "$HEDEF/.tenetbrain"; sablon_doldur "$(sablon DURUM.md)" > "$HEDEF/.tenetbrain/DURUM.md"; fi
 cp "$PAKET/sablonlar/denetim-karti.md" "$HEDEF/$BELGE_KLASOR/"
 PKT_COMMIT="$(git -C "$PAKET" rev-parse --short HEAD 2>/dev/null || echo yok)"
 PKT_KIRLI=""; [ -z "$(git -C "$PAKET" status --porcelain 2>/dev/null)" ] || PKT_KIRLI=" (paket agacinda commit'lenmemis degisiklik vardi)"
 cat > "$HEDEF/$BELGE_KLASOR/KURULUM.md" <<EOF
-# Tenet kurulumu
+# TenetBrain kurulumu
 
 - Surum: kart v4, betik v$SURUM (paket commit $PKT_COMMIT$PKT_KIRLI)
 - Tarih: $(date '+%d.%m.%Y %H:%M')
@@ -621,7 +621,7 @@ cat > "$HEDEF/$BELGE_KLASOR/KURULUM.md" <<EOF
 3. Isci ve sozlesme agaclarini kokun yanina acin: \`$(dirname "$HEDEF")/$(basename "$HEDEF")-agaclar/<IS>\`; kok klasor ana dalda kalir, orada elle calisilmaz.
 4. Kurulumu commit'leyin, sonra dogrulayin: \`<paket>/kur.sh $HEDEF --dogrula --ana-dal $ANA_DAL\`.
 5. Agac ve dal (v4, yaprak yok): \`./is_agaci.sh agac ac <ANA>\`, \`dal ac <ANA> <IS>\`; dal kapidan sonra TALIMAT'in kostugu entegrasyonla govdeye (\`KAPI_ANA_DAL=agac/<ANA>\`) baglanir; agac bitince \`./is_agaci.sh agac bitir <ANA> --onay\`. Alt ajani yalniz dal sohbeti acar (Opus, fork yok, dal basina en cok 3); model ve efor bellekteki \`model-efor-tablosu.md\`'den verilir.
-6. TALIMAT oturumunu yalniz \`$BELGE_KLASOR/TENET-IS.md\` ve \`manifest.json\` ile acin (dal sohbetine \`$BELGE_KLASOR/roller/DAL.md\` ve is emri); ilk is ilk sozlesme dilimidir (\`SOZ-01\`): ilk 3-5 modulun manifest tanimi, bos imzalar ve kabul testleri.
+6. TALIMAT oturumunu yalniz \`$BELGE_KLASOR/TENETBRAIN-IS.md\` ve \`manifest.json\` ile acin (dal sohbetine \`$BELGE_KLASOR/roller/DAL.md\` ve is emri); ilk is ilk sozlesme dilimidir (\`SOZ-01\`): ilk 3-5 modulun manifest tanimi, bos imzalar ve kabul testleri.
 7. Mevcut calisan modulleri \`aktif-moduller.txt\`'ye yalniz agacta gecen testleri varsa yazin (K-054).
 8. Profil oyun, video ya da icerikse kapidan sonra \`$BELGE_KLASOR/profil/profil_kapi.sh\` kosulur (ayarlar manifest \`profil_ayar\`).
 EOF
@@ -630,25 +630,25 @@ if [ -d "$HEDEF/$ESKI_KLASOR" ]; then
 
 ## Gecis notu (eski v3 belge klasoru)
 - \`$ESKI_KLASOR/\` klasoru bulundu ve SILINMEDI. Yeni kart ve roller \`$BELGE_KLASOR/\` altindadir; eski klasor artik okunmaz.
-- Icinde projeye ozgu not yoksa kaldirin: \`git rm -r $ESKI_KLASOR\` ve commit. Ayrinti: paketin \`belgeler/GECIS-TENET.md\`.
+- Icinde projeye ozgu not yoksa kaldirin: \`git rm -r $ESKI_KLASOR\` ve commit. Ayrinti: paketin \`belgeler/GECIS-TENETBRAIN.md\`.
 EOF
   echo "UYARI: eski $ESKI_KLASOR/ klasoru duruyor (silinmedi); gecis notu $BELGE_KLASOR/KURULUM.md"
 fi
 echo "UYGULANDI (profil $PROFIL). Degisen dosyalar:"
 git -C "$HEDEF" status --short
 
-# 5. Tenet kaydi (kosullu; basarisizlik kurulumu bozmaz)
+# 5. TenetBrain kaydi (kosullu; basarisizlik kurulumu bozmaz)
 KD="$(kayit_durumu)"
 if [ "$KD" = "KAYIT" ]; then
-  if "$PYB" "$TENET_PY" proje ekle "$HEDEF" --profil "$PROFIL"; then :; else echo "UYARI: tenet.py proje ekle basarisiz (cikis $?); kurulum gecerli, kaydi elle yapin"; fi
-else echo "UYARI: Tenet kaydi atlandi: $KD"; fi
+  if "$PYB" "$TENETBRAIN_PY" proje ekle "$HEDEF" --profil "$PROFIL"; then :; else echo "UYARI: tenetbrain.py proje ekle basarisiz (cikis $?); kurulum gecerli, kaydi elle yapin"; fi
+else echo "UYARI: TenetBrain kaydi atlandi: $KD"; fi
 
 # 6. GitHub (yalniz --github): commit, ANA KURAL, PRIVATE depo ve push
 if [ "$GITHUB" = 1 ]; then
   EKLE=()
-  for f in $BETIKLER manifest.json aktif-moduller.txt .gitignore "$BELGE_KLASOR" AGENTS.md CLAUDE.md .tenet/DURUM.md; do [ ! -e "$HEDEF/$f" ] || EKLE+=("$f"); done
+  for f in $BETIKLER manifest.json aktif-moduller.txt .gitignore "$BELGE_KLASOR" AGENTS.md CLAUDE.md .tenetbrain/DURUM.md; do [ ! -e "$HEDEF/$f" ] || EKLE+=("$f"); done
   git -C "$HEDEF" add -- "${EKLE[@]}"
-  git -C "$HEDEF" diff --cached --quiet || git -C "$HEDEF" commit -q -m "Tenet v4 kurulumu (kart v4, betik v$SURUM, profil $PROFIL)" \
+  git -C "$HEDEF" diff --cached --quiet || git -C "$HEDEF" commit -q -m "TenetBrain v4 kurulumu (kart v4, betik v$SURUM, profil $PROFIL)" \
     || { echo "HATA: kurulum commit'i atilamadi" >&2; exit 2; }
   AK="$(ana_kural)"
   if [ -n "$AK" ]; then

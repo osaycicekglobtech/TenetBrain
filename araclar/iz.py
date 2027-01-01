@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Tenet sohbet izi (F9; TASARIM E12): dosya degistirmeyen anlamli sohbetlerin kisa ozeti aylik dosyaya.
+"""TenetBrain sohbet izi (F9; TASARIM E12): dosya degistirmeyen anlamli sohbetlerin kisa ozeti aylik dosyaya.
 
 Kullanim:
   iz.py gece [--kuru] [--gun N] [--tarih YYYY-AA-GG]   (varsayilan --gun 2: dun ve bugun; tekrar yazilmaz)
@@ -9,7 +9,7 @@ Secim: dreaming on ozetinin cozumleyicileri (araclar/dreaming_on_ozet.py, models
 Antigravity oturumlari okunur. Yazilir: dosya degistirmemis (Edit/Write/patch/commit yok), en az 4 insan
 mesaji olan, alt ajan ya da yardimci is emri olmayan, hukuk izi tasimayan oturum. Ozet en cok 450 karakter:
 ilk istek + son yanitin ilk cumlesi, suzgecten gecmis ve maskeli. Hedef: sohbetler/YYYY-AA.md (git disi).
-Dreaming'in iz ve kuyruk dosyalarina yazmaz. Yollar TENET_* ile degisir. /usr/bin/python3 3.9, standart kutuphane.
+Dreaming'in iz ve kuyruk dosyalarina yazmaz. Yollar TENETBRAIN_* ile degisir. /usr/bin/python3 3.9, standart kutuphane.
 """
 import datetime
 import glob
@@ -21,7 +21,7 @@ import sys
 BURADA = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BURADA)
 import dreaming_on_ozet as oz  # noqa: E402
-import tenet_ortak as ortak  # noqa: E402
+import tenetbrain_ortak as ortak  # noqa: E402
 
 OZET_TAVAN = 450
 MIN_MESAJ = 4
@@ -49,16 +49,16 @@ MAKINE = re.compile(
     r"<side-sessions-event|<ci-monitor-event|<command-name>|<local-command|Caveat: The messages below|"
     r"\[Request interrupted|This session is being continued from a previous conversation|"
     r"<scheduled-task|<system-reminder|UserPromptSubmit hook|SessionStart hook|[A-Za-z]+ hook additional context|"
-    r"Tenet kural hat|\[Image: original|"
+    r"TenetBrain kural hat|\[Image: original|"
     r"(?:Türkçe çalış\.\s*)?Sen [^\n]{0,80}(?:alt ajan|dal sohbeti|ajan[ıi]s[ıi]n)|"
     r"[^\n]{0,80}gece yoklamas[ıi]|[^\n]{0,80}\((?:TALİMAT|TALIMAT|talimat)\)\s*:)", re.I)
-# ~/OzelArsiv ve alti hukuk olgu belleginin klasoru (panel/sayac ile ayni kural; F6 tenet_ortak'a merkezilestirsin)
+# ~/OzelArsiv ve alti hukuk olgu belleginin klasoru (panel/sayac ile ayni kural; F6 tenetbrain_ortak'a merkezilestirsin)
 OZEL_ARSIV = os.path.expanduser("~/OzelArsiv")
 ARAC_ADI = {"claude": "Claude", "codex": "Codex", "agy": "Antigravity"}
 
 
 def yollar():
-    kok = os.environ.get("TENET_KOK") or os.path.expanduser("~/Tenet")
+    kok = os.environ.get("TENETBRAIN_KOK") or os.path.expanduser("~/TenetBrain")
     return {"kok": kok, "sohbetler": os.path.join(kok, "sohbetler")}
 
 

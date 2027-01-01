@@ -1,5 +1,5 @@
 #!/bin/bash
-# Paket J: kurulum betigi kur.sh (kuru kosu, uygula, guncelle, dogrula, uctan uca akis)  (Tenet paket J)
+# Paket J: kurulum betigi kur.sh (kuru kosu, uygula, guncelle, dogrula, uctan uca akis)  (TenetBrain paket J)
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 KUR="${SC_KUR:-$SP/../kur.sh}"
@@ -7,8 +7,8 @@ CALISMA="${SC_CALISMA:-$SP/../.calisma/tek-kosu}"
 [ -n "$SP" ] && [ -x "$KUR" ] || { echo "kur.sh yok: $KUR"; exit 2; }
 mkdir -p "$CALISMA"
 unset KAPI_ANA_DAL AKTIF_TESTLER
-# Gercek ~/Tenet ve kanca listesine dokunma: kayit atlanir, sablon paketten, istisna listesi bos
-export TENET_PY=yok TENET_SABLON="$SP/../sablonlar/yok" TENET_ISTISNA=yok
+# Gercek ~/TenetBrain ve kanca listesine dokunma: kayit atlanir, sablon paketten, istisna listesi bos
+export TENETBRAIN_PY=yok TENETBRAIN_SABLON="$SP/../sablonlar/yok" TENETBRAIN_ISTISNA=yok
 
 GEC=0; KAL=0
 sonuc() { if [ "$2" = "$3" ]; then GEC=$((GEC + 1)); d="OK"; else KAL=$((KAL + 1)); d="**KALDI**"; fi
@@ -38,11 +38,11 @@ echo x >> package.json
 "$KUR" "$R" --uygula >/dev/null 2>&1; sonuc "J05 kirli calisma agacinda uygula" "3" "$?"
 git checkout -q package.json
 "$KUR" "$R" --uygula >/dev/null 2>&1; sonuc "J06 temiz agacta uygula" "0" "$?"
-sonuc "J07 betikler, manifest, aktif liste, belge klasoru yazildi" "evet" "$( [ -x kapi.sh ] && [ -x entegrasyon.sh ] && [ -x durum_yaz.sh ] && [ -f manifest.json ] && [ -f aktif-moduller.txt ] && [ -f tenet/TENET-IS.md ] && [ -f tenet/roller/DAL.md ] && [ -f tenet/KURULUM.md ] && echo evet || echo hayir)"
+sonuc "J07 betikler, manifest, aktif liste, belge klasoru yazildi" "evet" "$( [ -x kapi.sh ] && [ -x entegrasyon.sh ] && [ -x durum_yaz.sh ] && [ -f manifest.json ] && [ -f aktif-moduller.txt ] && [ -f tenetbrain/TENETBRAIN-IS.md ] && [ -f tenetbrain/roller/DAL.md ] && [ -f tenetbrain/KURULUM.md ] && echo evet || echo hayir)"
 sonuc "J08 manifest npm komutlarini tespit etti" "npm run build|npm run test --|['build', 'unit_test']" "$(mfa 'm["commands"]["build"]')|$(mfa 'm["commands"]["unit_test"]')|$(mfa 'm["required_commands"]')"
 sonuc "J09 .gitignore satirlari eklendi, eskisi korundu" "evet" "$(grep -qx 'node_modules/' .gitignore && grep -qx 'kanit/' .gitignore && grep -qxF '.env*' .gitignore && echo evet || echo hayir)"
 "$KUR" "$R" --dogrula >/dev/null 2>&1; sonuc "J10 commit'lenmeden dogrula" "1" "$?"
-git add -A; git commit -qm "Tenet kurulumu"
+git add -A; git commit -qm "TenetBrain kurulumu"
 "$KUR" "$R" --dogrula >/dev/null 2>&1; sonuc "J11 commit sonrasi dogrula" "0" "$?"
 "$KUR" "$R" --uygula >/dev/null 2>&1; RC=$?
 sonuc "J12 ikinci uygula degisiklik uretmez" "0:" "$RC:$(git status --porcelain)"
@@ -131,7 +131,7 @@ sonuc "J28 kopya kuru kosu: kopya acilmaz, kaynak ayni" "0:yok:ayni" "$RC:$( [ -
 "$KUR" "$KAY" --kopya "$K" --uygula --ana-dal pilot >/dev/null 2>&1; RC=$?
 sonuc "J32 kopya uygula (kaynakta canli is varken)" "0" "$RC"
 sonuc "J33 kaynak hicbir sekilde degismedi" "ayni" "$( [ "$(ozet)" = "$ONCE" ] && echo ayni || echo FARKLI)"
-sonuc "J34 kopya koku ana dalda, kurulum yerinde" "pilot:evet" "$(git -C "$K" symbolic-ref --short HEAD):$( [ -x "$K/kapi.sh" ] && [ -f "$K/tenet/KURULUM.md" ] && echo evet || echo hayir)"
+sonuc "J34 kopya koku ana dalda, kurulum yerinde" "pilot:evet" "$(git -C "$K" symbolic-ref --short HEAD):$( [ -x "$K/kapi.sh" ] && [ -f "$K/tenetbrain/KURULUM.md" ] && echo evet || echo hayir)"
 sonuc "J35 kopyaya yalniz commit'li icerik gelir" "yok:yok:yok:yok" "$( [ -e "$K/notlar.txt" ] && echo var || echo yok):$( [ -e "$K/eski.txt" ] && echo var || echo yok):$( [ -e "$K/.durum.lock" ] && echo var || echo yok):$( [ -e "$K/src/yarim.sh" ] && echo var || echo yok)"
 sonuc "J36 kopyadan kaynaga push kapali" "PUSH-KAPALI-kaynak-dokunulmaz" "$(git -C "$K" remote get-url --push kaynak)"
 ( cd "$K" && /usr/bin/python3 -c 'import json;m=json.load(open("manifest.json"));m["commands"]["unit_test"]="bash t.sh";json.dump(m,open("manifest.json","w"),indent=2)' && git add -A && git -c user.email=t@t -c user.name=t commit -qm kurulum )

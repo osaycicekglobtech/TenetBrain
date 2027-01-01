@@ -1,6 +1,6 @@
 #!/bin/bash
 # Paket I: ortam hatasi desenleri (env_error_patterns, K-065), TEST_SAYISI kaydi, sir taramasinin tek kosusu
-# (PILOT pilotunun son dersleri: K-016 ve PILOT kapi.sh yerel duzeltmeleri; Tenet paket I)
+# (PILOT pilotunun son dersleri: K-016 ve PILOT kapi.sh yerel duzeltmeleri; TenetBrain paket I)
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 BETIK="${SC_BETIK:-$SP/../betikler}"

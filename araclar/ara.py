@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Tenet "gerekeni getir" aramasi (F4, TASARIM T2 ve E7).
+"""TenetBrain "gerekeni getir" aramasi (F4, TASARIM T2 ve E7).
 
 Kullanim:
   /usr/bin/python3 araclar/ara.py "<sorgu>" [--tavan 1500] [--oturum <kimlik>]
@@ -9,7 +9,7 @@ Ice aktarma: from ara import ara; ara(sorgu, oturum=None, tavan=1500) -> str
 kurallar/*.md ve bilgi/*.md bloklara bolunur (madde satiri tek blok, baslik altindaki paragraf tek blok),
 Turkce katlanmis sozcuklerle BM25 benzeri puanlanir; en iyi bloklar "[kaynak:dosya#sira] metin" bicimiyle,
 toplam karakter tavanina sigacak kadar verilir. Oturum defteri ayni blogu bir oturumda bir kez verir.
-Sinama icin ortam: TENET_KOK (Tenet koku), TENET_CLAUDE_KAYIT (~/.claude/projects). HOME degistirilmez.
+Sinama icin ortam: TENETBRAIN_KOK (TenetBrain koku), TENETBRAIN_CLAUDE_KAYIT (~/.claude/projects). HOME degistirilmez.
 Yalniz standart kutuphane, /usr/bin/python3 3.9.
 """
 import glob
@@ -24,9 +24,9 @@ import time
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tenet_ortak import (belge_hukuk_izi, cikis_suz, gizli_isaretli_mi, gizli_maddeleri_at,  # noqa: E402,F401
+from tenetbrain_ortak import (belge_hukuk_izi, cikis_suz, gizli_isaretli_mi, gizli_maddeleri_at,  # noqa: E402,F401
                          gizlilik_etiketi, hukuk_icerik_mu, hukuk_mu, katla, maskele)
-from tenet_ortak import on_bilgi as _ortak_on_bilgi  # noqa: E402
+from tenetbrain_ortak import on_bilgi as _ortak_on_bilgi  # noqa: E402
 
 SURUM = 5   # F6: blokta gizlilik, dis kaynak alani; tur 2 ayristirici; 5: onbellekte sir maskeli
 KAYNAK_KLASORLER = ("kurallar", "bilgi")
@@ -40,7 +40,7 @@ DEFTER_OMUR = 2 * 86400
 KULLANIM_OMUR = 30 * 86400
 K1, B = 1.2, 0.75
 
-# Sorgu bu sozcukleri tasiyorsa hukuk isidir: Tenet hukuka girmez, bos doner.
+# Sorgu bu sozcukleri tasiyorsa hukuk isidir: TenetBrain hukuka girmez, bos doner.
 
 DURAK = set("""ve ile bir bu su o da de ki mi mu icin gibi ya veya ama fakat ancak cok az daha en her hic
 ne nasil neden niye hangi olan olarak olur oldu ise eger sonra once kadar gore ben sen biz siz onlar
@@ -51,7 +51,7 @@ _SOZCUK = re.compile(r"[a-z0-9]+")
 
 
 def kok_dizin():
-    return os.path.realpath(os.environ.get("TENET_KOK") or os.path.expanduser("~/Tenet"))
+    return os.path.realpath(os.environ.get("TENETBRAIN_KOK") or os.path.expanduser("~/TenetBrain"))
 
 
 def _yollar(kok):
@@ -72,7 +72,7 @@ def sozcukler(metin):
 # ---------------------------------------------------------------- bolme
 
 def on_bilgi(metin):
-    """Tek ayristirici: tenet_ortak.on_bilgi (BOM, CRLF, bas bosluk). Donus: (alanlar, govde)."""
+    """Tek ayristirici: tenetbrain_ortak.on_bilgi (BOM, CRLF, bas bosluk). Donus: (alanlar, govde)."""
     return _ortak_on_bilgi(metin)
 
 
@@ -330,10 +330,10 @@ def _satir(b, arac=None):
 
 def ara(sorgu, oturum=None, tavan=1500, kok=None, arac=None):
     """En iyi bloklari kaynakli satirlar olarak dondurur; eslesme yoksa ''.
-    arac: cagiran arac (claude | codex | agy | gemini; yoksa TENET_ARAC). disari-yok yalniz Claude'a."""
+    arac: cagiran arac (claude | codex | agy | gemini; yoksa TENETBRAIN_ARAC). disari-yok yalniz Claude'a."""
     if not sorgu or not sorgu.strip() or tavan <= 0:
         return ""
-    if hukuk_icerik_mu(sorgu):  # ortak liste: tenet_ortak.hukuk_icerik_mu
+    if hukuk_icerik_mu(sorgu):  # ortak liste: tenetbrain_ortak.hukuk_icerik_mu
         return ""
     kok = kok or kok_dizin()
     _, defter_dizin = _yollar(kok)
@@ -438,7 +438,7 @@ def _parcalar(metin, uzunluk=6):
 def olc(gun=7, kok=None, kayit_kok=None):
     """Verilen bloklarin sonradan asistan mesajinda kullanilip kullanilmadigini sayar. Donus: (n, m, satir)."""
     kok = kok or kok_dizin()
-    kayit_kok = kayit_kok or os.environ.get("TENET_CLAUDE_KAYIT") or os.path.expanduser("~/.claude/projects")
+    kayit_kok = kayit_kok or os.environ.get("TENETBRAIN_CLAUDE_KAYIT") or os.path.expanduser("~/.claude/projects")
     _, defter_dizin = _yollar(kok)
     simdi = time.time()
     sinir = simdi - gun * 86400

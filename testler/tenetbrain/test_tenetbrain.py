@@ -1,8 +1,8 @@
 #!/usr/bin/python3
-"""F2 cekirdek sinamalari: araclar/tenet.py ve araclar/kanca_acilis.py.
-Calistir: /usr/bin/python3 ~/Tenet/testler/tenet/test_tenet.py
-Her sinama gecici klasorde koşar; TENET_KOK, TENET_CLAUDE_MD, TENET_CODEX_DIR, TENET_GEMINI_DIR,
-TENET_YEDEK_KOK gecici yerlere yonlendirilir (HOME degismez, canli dosyalara dokunulmaz).
+"""F2 cekirdek sinamalari: araclar/tenetbrain.py ve araclar/kanca_acilis.py.
+Calistir: /usr/bin/python3 ~/TenetBrain/testler/tenetbrain/test_tenetbrain.py
+Her sinama gecici klasorde koşar; TENETBRAIN_KOK, TENETBRAIN_CLAUDE_MD, TENETBRAIN_CODEX_DIR, TENETBRAIN_GEMINI_DIR,
+TENETBRAIN_YEDEK_KOK gecici yerlere yonlendirilir (HOME degismez, canli dosyalara dokunulmaz).
 Cikti: her dusen sinama icin 'DUSTU <ad>: <neden>', son satir 'SONUC gecen / toplam'."""
 import json
 import os
@@ -12,39 +12,39 @@ import sys
 import tempfile
 
 DEPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TENET_PY = os.path.join(DEPO, "araclar", "tenet.py")
+TENETBRAIN_PY = os.path.join(DEPO, "araclar", "tenetbrain.py")
 KANCA_PY = os.path.join(DEPO, "araclar", "kanca_acilis.py")
-TENET_MD = os.path.join(DEPO, "TENET.md")
+TENETBRAIN_MD = os.path.join(DEPO, "TENETBRAIN.md")
 ESKI_CODEX = "Eski codex kurali: 3 defa tara.\n"
 ESKI_CLAUDE = "# CLAUDE kurallari\nsatir 2\n"
 
-GECICI = tempfile.mkdtemp(prefix="tenet-f2-")
+GECICI = tempfile.mkdtemp(prefix="tenetbrain-f2-")
 SONUC = []
 
 
 class Ortam(object):
     def __init__(self, ad):
         self.d = os.path.join(GECICI, ad)
-        self.kok = os.path.join(self.d, "Tenet")
+        self.kok = os.path.join(self.d, "TenetBrain")
         self.claude = os.path.join(self.d, "claude", "CLAUDE.md")
         self.codex = os.path.join(self.d, "codex")
         self.gemini = os.path.join(self.d, "gemini", "config")
         self.drive = os.path.join(self.d, "drive")
         for k in (self.kok, os.path.dirname(self.claude), self.codex, self.gemini):
             os.makedirs(k)
-        shutil.copy(TENET_MD, os.path.join(self.kok, "TENET.md"))
+        shutil.copy(TENETBRAIN_MD, os.path.join(self.kok, "TENETBRAIN.md"))
         yaz(self.claude, ESKI_CLAUDE)
         yaz(os.path.join(self.codex, "AGENTS.md"), ESKI_CODEX)
 
     def env(self, ek=None):
-        e = dict(os.environ, TENET_KOK=self.kok, TENET_CLAUDE_MD=self.claude, TENET_CODEX_DIR=self.codex,
-                 TENET_GEMINI_DIR=self.gemini, TENET_YEDEK_KOK=self.drive)
-        e.pop("TENET_ARAC", None)
+        e = dict(os.environ, TENETBRAIN_KOK=self.kok, TENETBRAIN_CLAUDE_MD=self.claude, TENETBRAIN_CODEX_DIR=self.codex,
+                 TENETBRAIN_GEMINI_DIR=self.gemini, TENETBRAIN_YEDEK_KOK=self.drive)
+        e.pop("TENETBRAIN_ARAC", None)
         e.update(ek or {})
         return e
 
     def kos(self, *args, **kw):
-        p = subprocess.run(["/usr/bin/python3", TENET_PY] + list(args), capture_output=True, text=True,
+        p = subprocess.run(["/usr/bin/python3", TENETBRAIN_PY] + list(args), capture_output=True, text=True,
                            env=self.env(kw.get("env")))
         return p.returncode, p.stdout + p.stderr
 
@@ -100,17 +100,17 @@ def esitle_ilk_kosu(o):
     k, c = o.kos("esitle")
     esit(k, 0, "cikis " + c)
     ag = oku(os.path.join(o.codex, "AGENTS.md"))
-    assert ag.startswith("<!-- TENET URETILDI"), "codex baslik yok"
-    assert "TENET-SINAMA-7Q4" in ag, "TENET.md icerigi yok"
+    assert ag.startswith("<!-- TENETBRAIN URETILDI"), "codex baslik yok"
+    assert "TENETBRAIN-SINAMA-7Q4" in ag, "TENETBRAIN.md icerigi yok"
     assert ESKI_CODEX.strip() in ag, "eski codex icerigi yerel eke tasinmadi"
     esit(oku(o.p("adaptorler", "yerel", "codex.md")), ESKI_CODEX, "yerel codex aynen")
     gm = oku(os.path.join(o.gemini, "GEMINI.md"))
-    assert gm.startswith("<!-- TENET URETILDI") and "TENET-SINAMA-7Q4" in gm, "gemini uretilmedi"
+    assert gm.startswith("<!-- TENETBRAIN URETILDI") and "TENETBRAIN-SINAMA-7Q4" in gm, "gemini uretilmedi"
     ch = json.loads(oku(os.path.join(o.codex, "hooks.json")))
     h = ch["hooks"]["SessionStart"][0]["hooks"][0]
     assert h["type"] == "command" and "kanca_acilis.py codex" in h["command"], "codex kanca bicimi"
     gh = json.loads(oku(os.path.join(o.gemini, "hooks.json")))
-    assert "kanca_acilis.py agy" in gh["tenet-acilis"]["SessionStart"][0]["command"], "agy kanca bicimi"
+    assert "kanca_acilis.py agy" in gh["tenetbrain-acilis"]["SessionStart"][0]["command"], "agy kanca bicimi"
     kayit = json.loads(oku(o.p("adaptorler", "uretilen.json")))
     esit(len(kayit["dosyalar"]), 4, "uretilen.json kayit sayisi")
     yedekler = os.listdir(o.p("yedekler", "esitle"))
@@ -146,14 +146,14 @@ def claude_satiri_bir_kez(o):
     o.kos("esitle")
     o.kos("esitle")
     m = oku(o.claude)
-    esit(m.split("\n")[0], "@~/Tenet/TENET.md", "ilk satir")
-    esit(m.count("@~/Tenet/TENET.md"), 1, "satir sayisi")
+    esit(m.split("\n")[0], "@~/TenetBrain/TENETBRAIN.md", "ilk satir")
+    esit(m.count("@~/TenetBrain/TENETBRAIN.md"), 1, "satir sayisi")
     esit(m.split("\n", 1)[1], ESKI_CLAUDE, "kalan degisti")
 
 
 @sinama
-def tenet_4kb_reddi(o):
-    yaz(o.p("TENET.md"), "x" * 4097)
+def tenetbrain_4kb_reddi(o):
+    yaz(o.p("TENETBRAIN.md"), "x" * 4097)
     once = anlik(o)
     k, c = o.kos("esitle")
     assert k != 0, "4 KB asimi kabul edildi"
@@ -182,9 +182,9 @@ def kanca_baska_girdiler_korunur(o):
     o.kos("esitle")
     ch = json.loads(oku(os.path.join(o.codex, "hooks.json")))
     esit(ch["hooks"]["PostToolUse"][0]["hooks"][0]["command"], "./baska.sh", "codex baska kanca")
-    esit(len(ch["hooks"]["SessionStart"]), 1, "tenet kancasi tekrarlandi")
+    esit(len(ch["hooks"]["SessionStart"]), 1, "tenetbrain kancasi tekrarlandi")
     gh = json.loads(oku(os.path.join(o.gemini, "hooks.json")))
-    assert "lint" in gh and "tenet-acilis" in gh, "agy baska kanca"
+    assert "lint" in gh and "tenetbrain-acilis" in gh, "agy baska kanca"
 
 
 @sinama
@@ -197,7 +197,7 @@ def kanca_ayni_gruptaki_baska_komut_korunur(o):
     o.kos("esitle")
     tum = [h["command"] for g in json.loads(oku(yol))["hooks"]["SessionStart"] for h in g["hooks"]]
     assert "./baska-acilis.sh" in tum, "ayni gruptaki baska kanca silindi"
-    esit(sum(1 for c in tum if "kanca_acilis.py" in c), 1, "tenet kancasi sayisi")
+    esit(sum(1 for c in tum if "kanca_acilis.py" in c), 1, "tenetbrain kancasi sayisi")
 
 
 @sinama
@@ -237,9 +237,9 @@ def hata_satir_bicimi(o):
     esit(len(p), 5, "sutun")
     esit(p[1:], ["codex", "elle", "esitle yavas", "/x/log.txt"], "alanlar")
     assert p[0][:4].isdigit() and "T" in p[0], "zaman bicimi"
-    o.kos("hata", "ortamdan", env={"TENET_ARAC": "agy"})
+    o.kos("hata", "ortamdan", env={"TENETBRAIN_ARAC": "agy"})
     o.kos("hata", "aracsiz")
-    esit(o.kuyruk()[2].split("\t")[1], "agy", "TENET_ARAC")
+    esit(o.kuyruk()[2].split("\t")[1], "agy", "TENETBRAIN_ARAC")
     esit(o.kuyruk()[3].split("\t")[1], "bilinmiyor", "varsayilan arac")
 
 
@@ -311,9 +311,9 @@ def doktor_ayni_gun_tekrar_yok(o):
 def doktor_tavanlar_ve_projeler(o):
     o.kos("esitle")
     pr = os.path.join(o.d, "proje")
-    os.makedirs(os.path.join(pr, ".tenet"))
+    os.makedirs(os.path.join(pr, ".tenetbrain"))
     yaz(os.path.join(pr, "AGENTS.md"), "a" * 1600)
-    yaz(os.path.join(pr, ".tenet", "DURUM.md"), "d" * 3001)
+    yaz(os.path.join(pr, ".tenetbrain", "DURUM.md"), "d" * 3001)
     o.kos("proje", "ekle", pr)
     yaz(o.p("projeler.tsv"), oku(o.p("projeler.tsv")) + "kayip\t/yok/boyle/yol\tyazilim\t2026-12-09\n")
     yaz(o.claude, oku(o.claude) + "x" * 23000)
@@ -368,15 +368,15 @@ def yedekle_bundle_ve_eksik_klasor(o):
     assert any("yedekle" in s for s in o.kuyruk()[1:]), "kuyruga dusmedi"
     os.makedirs(o.drive)
     subprocess.run(["git", "-C", o.kok, "init", "-q"], check=True)
-    subprocess.run(["git", "-C", o.kok, "-c", "user.name=t", "-c", "user.email=t@t", "add", "TENET.md"], check=True)
+    subprocess.run(["git", "-C", o.kok, "-c", "user.name=t", "-c", "user.email=t@t", "add", "TENETBRAIN.md"], check=True)
     subprocess.run(["git", "-C", o.kok, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "t"],
                    check=True)
     k, c = o.kos("yedekle")
     esit(k, 0, "cikis " + c)
-    b = os.listdir(os.path.join(o.drive, "tenet"))
+    b = os.listdir(os.path.join(o.drive, "tenetbrain"))
     esit(len(b), 1, "bundle")
-    assert b[0].startswith("tenet-") and b[0].endswith(".bundle"), b[0]
-    v = subprocess.run(["git", "bundle", "verify", os.path.join(o.drive, "tenet", b[0])], capture_output=True,
+    assert b[0].startswith("tenetbrain-") and b[0].endswith(".bundle"), b[0]
+    v = subprocess.run(["git", "bundle", "verify", os.path.join(o.drive, "tenetbrain", b[0])], capture_output=True,
                        cwd=o.kok)
     esit(v.returncode, 0, "bundle dogrulama")
 
@@ -391,9 +391,9 @@ def kanca(arac, veri):
 @sinama
 def kanca_acilis_ciktilari(o):
     pr = os.path.join(o.d, "pr", "alt")
-    os.makedirs(os.path.join(o.d, "pr", ".tenet"))
+    os.makedirs(os.path.join(o.d, "pr", ".tenetbrain"))
     os.makedirs(pr)
-    yaz(os.path.join(o.d, "pr", ".tenet", "DURUM.md"), "SON-IS: deneme\n" + "y" * 2000 + "\nKALAN-SONDA\n" + "y" * 2000)
+    yaz(os.path.join(o.d, "pr", ".tenetbrain", "DURUM.md"), "SON-IS: deneme\n" + "y" * 2000 + "\nKALAN-SONDA\n" + "y" * 2000)
     k, c = kanca("codex", {"cwd": pr, "hook_event_name": "SessionStart"})
     esit(k, 0, "codex cikis")
     v = json.loads(c)["hookSpecificOutput"]
@@ -410,8 +410,8 @@ def kanca_acilis_ciktilari(o):
     k, c = kanca("codex", {"cwd": "/tmp"})
     esit((k, c), (0, ""), "codex durum yok")
     hk = os.path.join(o.d, "ORNEK-HUKUK", "dava")
-    os.makedirs(os.path.join(hk, ".tenet"))
-    yaz(os.path.join(hk, ".tenet", "DURUM.md"), "gizli")
+    os.makedirs(os.path.join(hk, ".tenetbrain"))
+    yaz(os.path.join(hk, ".tenetbrain", "DURUM.md"), "gizli")
     k, c = kanca("codex", {"cwd": hk})
     esit((k, c), (0, ""), "hukuk yolunda cikti")
     k, c = kanca("codex", {})
@@ -420,7 +420,7 @@ def kanca_acilis_ciktilari(o):
 
 # ------------------------------------------------------------------ denetim F2 tur 1 eklemeleri
 sys.path.insert(0, os.path.join(DEPO, "araclar"))
-import tenet_ortak  # noqa: E402
+import tenetbrain_ortak  # noqa: E402
 
 def nfd(s):
     import unicodedata
@@ -443,7 +443,7 @@ HUKUK_ORNEKLERI = [
     "uyap evraki",
     "~/.claude/projects/-Users-x-OzelArsiv/memory/a.md",
 ]
-TEMIZ_ORNEKLER = ["tenet esitle yavas", "kuyruk dosyasi", "duyapi", "mevzuat okumasi"]
+TEMIZ_ORNEKLER = ["tenetbrain esitle yavas", "kuyruk dosyasi", "duyapi", "mevzuat okumasi"]
 
 
 @sinama
@@ -469,16 +469,16 @@ def hukuk_izi_uc_arac_ayni(o):
     sys.path.insert(0, os.path.join(DEPO, "araclar"))
     import dreaming_on_ozet
     for h in HUKUK_ORNEKLERI:
-        assert tenet_ortak.hukuk_mu(h), "ortak yakalamadi: " + h
+        assert tenetbrain_ortak.hukuk_mu(h), "ortak yakalamadi: " + h
         assert dreaming_on_ozet.hukuk_mu(h), "dreaming yakalamadi: " + h
         k, c = o.kos("hata", "belirti " + h)
-        assert k != 0 and "reddedildi" in c, "tenet.py hata kabul etti: " + h
+        assert k != 0 and "reddedildi" in c, "tenetbrain.py hata kabul etti: " + h
     for t in TEMIZ_ORNEKLER:
-        assert not tenet_ortak.hukuk_mu(t), "yanlis pozitif: " + t
+        assert not tenetbrain_ortak.hukuk_mu(t), "yanlis pozitif: " + t
     esit(len(o.kuyruk()), 0, "kuyruga hukuk girdi")
     hk = os.path.join(o.d, nfd("ÖRNEK HUKUK"), "dava")
-    os.makedirs(os.path.join(hk, ".tenet"))
-    yaz(os.path.join(hk, ".tenet", "DURUM.md"), "x")
+    os.makedirs(os.path.join(hk, ".tenetbrain"))
+    yaz(os.path.join(hk, ".tenetbrain", "DURUM.md"), "x")
     esit(kanca("codex", {"cwd": hk}), (0, ""), "kanca hukuk yolunda")
     esit(kanca("agy", {"cwd": hk}), (0, "{}"), "agy kanca hukuk yolunda")
 
@@ -498,8 +498,8 @@ def maskeleme_yeni_desenler(o):
 @sinama
 def kanca_durum_sirri_maskelenir(o):
     pr = os.path.join(o.d, "pr")
-    os.makedirs(os.path.join(pr, ".tenet"))
-    yaz(os.path.join(pr, ".tenet", "DURUM.md"), "anahtar sk-ant-" + "q" * 30 + " api_key=GIZLIDEGER123\n")
+    os.makedirs(os.path.join(pr, ".tenetbrain"))
+    yaz(os.path.join(pr, ".tenetbrain", "DURUM.md"), "anahtar sk-ant-" + "q" * 30 + " api_key=GIZLIDEGER123\n")
     k, c = kanca("codex", {"cwd": pr})
     ac = json.loads(c)["hookSpecificOutput"]["additionalContext"]
     assert "q" * 20 not in ac and "GIZLIDEGER123" not in ac, "kanca sir sizdirdi"
@@ -509,12 +509,12 @@ def kanca_durum_sirri_maskelenir(o):
 
 @sinama
 def claude_satiri_baska_yerdeyken(o):
-    ilk = "# baslik\n@~/Tenet/TENET.md\nkural\n"
+    ilk = "# baslik\n@~/TenetBrain/TENETBRAIN.md\nkural\n"
     yaz(o.claude, ilk)
     o.kos("esitle")
     m = oku(o.claude)
-    esit(m.split("\n")[0], "@~/Tenet/TENET.md", "ilk satir")
-    esit(m.count("@~/Tenet/TENET.md"), 1, "ikinci kez eklendi")
+    esit(m.split("\n")[0], "@~/TenetBrain/TENETBRAIN.md", "ilk satir")
+    esit(m.count("@~/TenetBrain/TENETBRAIN.md"), 1, "ikinci kez eklendi")
     o.kos("geri-al")
     esit(oku(o.claude), ilk, "geri-al satiri eski yerine koymadi")
 
@@ -533,13 +533,13 @@ def geri_al_claude_yalniz_ilk_satir(o):
 @sinama
 def geri_al_iki_kez_art_arda(o):
     o.kos("esitle")
-    yaz(o.p("TENET.md"), oku(o.p("TENET.md")) + "- YENI-KART-SATIRI\n")
+    yaz(o.p("TENETBRAIN.md"), oku(o.p("TENETBRAIN.md")) + "- YENI-KART-SATIRI\n")
     o.kos("esitle")
     yol = os.path.join(o.codex, "AGENTS.md")
     assert "YENI-KART-SATIRI" in oku(yol), "ikinci esitle"
     o.kos("geri-al")
     m = oku(yol)
-    assert "YENI-KART-SATIRI" not in m and "TENET-SINAMA-7Q4" in m, "ilk geri-al ikinci esitle'yi almadi"
+    assert "YENI-KART-SATIRI" not in m and "TENETBRAIN-SINAMA-7Q4" in m, "ilk geri-al ikinci esitle'yi almadi"
     o.kos("geri-al")
     esit(oku(yol), ESKI_CODEX, "ikinci geri-al ilk esitle'yi almadi")
     esit(oku(o.claude), ESKI_CLAUDE, "claude")
@@ -584,41 +584,41 @@ def yaz_baglanti_ve_izin_korunur(o):
     os.symlink(asil, o.claude)
     o.kos("esitle")
     assert os.path.islink(o.claude), "baglanti duz dosya oldu"
-    assert oku(asil).startswith("@~/Tenet/TENET.md"), "asil hedef guncellenmedi"
+    assert oku(asil).startswith("@~/TenetBrain/TENETBRAIN.md"), "asil hedef guncellenmedi"
     yol = os.path.join(o.codex, "AGENTS.md")
     os.chmod(yol, 0o600)
-    yaz(o.p("TENET.md"), oku(o.p("TENET.md")) + "- ek\n")
+    yaz(o.p("TENETBRAIN.md"), oku(o.p("TENETBRAIN.md")) + "- ek\n")
     o.kos("esitle")
     esit(oct(os.stat(yol).st_mode & 0o777), oct(0o600), "izin korunmadi")
-    artik = [f for f in os.listdir(o.codex) if f.startswith(".tenet-")]
+    artik = [f for f in os.listdir(o.codex) if f.startswith(".tenetbrain-")]
     esit(artik, [], "gecici dosya kaldi")
 
 
 def git_depo(o):
     subprocess.run(["git", "-C", o.kok, "init", "-q"], check=True)
-    for a in (["add", "TENET.md"], ["commit", "-qm", "t"]):
+    for a in (["add", "TENETBRAIN.md"], ["commit", "-qm", "t"]):
         subprocess.run(["git", "-C", o.kok, "-c", "user.name=t", "-c", "user.email=t@t"] + a, check=True)
 
 
 @sinama
 def yedekle_tutma_ve_trash_yok(o):
     git_depo(o)
-    hedef = os.path.join(o.drive, "tenet")
+    hedef = os.path.join(o.drive, "tenetbrain")
     os.makedirs(hedef)
     for g in range(1, 8):
-        yaz(os.path.join(hedef, "tenet-2026110%d.bundle" % g), "eski")
+        yaz(os.path.join(hedef, "tenetbrain-2026110%d.bundle" % g), "eski")
     cop = os.path.join(o.d, "cop")
     os.makedirs(cop)
     sahte = os.path.join(o.d, "sahte-trash.sh")
     yaz(sahte, '#!/bin/sh\nmv "$1" "%s/"\n' % cop)
     os.chmod(sahte, 0o755)
-    k, c = o.kos("yedekle", env={"TENET_TRASH": sahte})
+    k, c = o.kos("yedekle", env={"TENETBRAIN_TRASH": sahte})
     esit(k, 0, "cikis " + c)
     kalan = sorted(os.listdir(hedef))
     esit(len(kalan), 7, "yalniz 7 kalmali")
-    esit(os.listdir(cop), ["tenet-20261101.bundle"], "en eski Cop'e")
-    yaz(os.path.join(hedef, "tenet-20261001.bundle"), "daha eski")
-    k, c = o.kos("yedekle", env={"TENET_TRASH": "yok"})
+    esit(os.listdir(cop), ["tenetbrain-20261101.bundle"], "en eski Cop'e")
+    yaz(os.path.join(hedef, "tenetbrain-20261001.bundle"), "daha eski")
+    k, c = o.kos("yedekle", env={"TENETBRAIN_TRASH": "yok"})
     esit(k, 0, "trash yokken cikis")
     assert any("Cop'e atilamadi" in s for s in o.kuyruk()[1:]), "trash yok kuyruga dusmedi"
 
@@ -629,7 +629,7 @@ def yedekle_bundle_hatasi_kuyrukta(o):
     k, c = o.kos("yedekle")  # git deposu degil: bundle duser
     assert k != 0, "bundle hatasi kabul"
     assert any("git bundle basarisiz" in s for s in o.kuyruk()[1:]), "kuyruga dusmedi"
-    artik = [f for f in os.listdir(os.path.join(o.drive, "tenet")) if f.endswith(".yaziliyor")]
+    artik = [f for f in os.listdir(os.path.join(o.drive, "tenetbrain")) if f.endswith(".yaziliyor")]
     esit(artik, [], "yarim bundle kaldi")
 
 
@@ -644,8 +644,8 @@ def kanca_sinir_durumlari(o):
     esit(k, 0, "bos workspacePaths")
     json.loads(c)
     kok = os.path.join(o.d, "derin")
-    os.makedirs(os.path.join(kok, ".tenet"))
-    yaz(os.path.join(kok, ".tenet", "DURUM.md"), "DERIN-DURUM")
+    os.makedirs(os.path.join(kok, ".tenetbrain"))
+    yaz(os.path.join(kok, ".tenetbrain", "DURUM.md"), "DERIN-DURUM")
     alti = os.path.join(kok, "1", "2", "3", "4", "5", "6")
     yedi = os.path.join(alti, "7")
     os.makedirs(yedi)
@@ -655,16 +655,16 @@ def kanca_sinir_durumlari(o):
     ev = os.path.join(kok, "ev")
     os.makedirs(os.path.join(ev, "x"))
     p = subprocess.run(["/usr/bin/python3", KANCA_PY, "codex"], input=json.dumps({"cwd": os.path.join(ev, "x")}),
-                       capture_output=True, text=True, env=dict(os.environ, TENET_EV=ev))
+                       capture_output=True, text=True, env=dict(os.environ, TENETBRAIN_EV=ev))
     esit(p.stdout, "", "ev dizininde durmadi")
 
 
 @sinama
 def geri_al_sonrasi_esitle_goc_yapmaz(o):
     o.kos("esitle")
-    yaz(o.p("TENET.md"), oku(o.p("TENET.md")) + "- ESKI-KALDIRILACAK-KURAL\n")
+    yaz(o.p("TENETBRAIN.md"), oku(o.p("TENETBRAIN.md")) + "- ESKI-KALDIRILACAK-KURAL\n")
     o.kos("esitle")
-    yaz(o.p("TENET.md"), oku(o.p("TENET.md")).replace("- ESKI-KALDIRILACAK-KURAL\n", ""))
+    yaz(o.p("TENETBRAIN.md"), oku(o.p("TENETBRAIN.md")).replace("- ESKI-KALDIRILACAK-KURAL\n", ""))
     o.kos("esitle")
     o.kos("geri-al")
     k, c = o.kos("esitle")
@@ -690,12 +690,12 @@ def goc_sirlari_maskeler(o):
 
 @sinama
 def url_parola_bolu_isaretli(o):
-    esit(tenet_ortak.maskele("https://user:Gizl1/Parola@host/x"), "https://user:***@host/x", "bolulu parola")
+    esit(tenetbrain_ortak.maskele("https://user:Gizl1/Parola@host/x"), "https://user:***@host/x", "bolulu parola")
 
 
 @sinama
 def havuz_ayari_yoksa_esitle_sessiz(o):
-    k, c = o.kos("esitle", env={"TENET_HAVUZ_ARAC": "/yok/havuz.py"})
+    k, c = o.kos("esitle", env={"TENETBRAIN_HAVUZ_ARAC": "/yok/havuz.py"})
     esit(k, 0, "esitle")
     assert "havuz" not in c, "ayar yokken havuz denendi: " + c
 
@@ -705,11 +705,11 @@ def havuz_esitle_topla_sonra_uret(o):
     yaz(o.p("adaptorler", "havuz", "ayar.json"), "{}")
     arac = os.path.join(o.d, "havuz.py")
     yaz(arac, "import sys\nopen(%r, 'a').write(sys.argv[3] + ' ')\nprint('tamam ' + sys.argv[3])\n" % os.path.join(o.d, "iz"))
-    k, c = o.kos("esitle", env={"TENET_HAVUZ_ARAC": arac})
+    k, c = o.kos("esitle", env={"TENETBRAIN_HAVUZ_ARAC": arac})
     esit(k, 0, "esitle")
     esit(oku(os.path.join(o.d, "iz")), "topla uret ", "sira")
     assert "havuz uret: tamam uret" in c, c
-    o.kos("esitle", "--kuru", env={"TENET_HAVUZ_ARAC": arac})
+    o.kos("esitle", "--kuru", env={"TENETBRAIN_HAVUZ_ARAC": arac})
     esit(oku(os.path.join(o.d, "iz")), "topla uret ", "kuru kosu havuza dokundu")
 
 
@@ -719,12 +719,12 @@ def havuz_hatasi_esitlemeyi_dusurmez(o):
     arac = os.path.join(o.d, "havuz.py")
     sir = "sk-" + "aB3dE5fG" * 4
     yaz(arac, "import sys\nprint('hata: icra dosyasi %s', file=sys.stderr)\nsys.exit(2)\n" % sir)
-    k, c = o.kos("esitle", env={"TENET_HAVUZ_ARAC": arac})
+    k, c = o.kos("esitle", env={"TENETBRAIN_HAVUZ_ARAC": arac})
     esit(k, 0, "esitle")
     assert "HATA 2" in c and sir not in c, c
     assert any("havuz uret basarisiz" in s for s in o.kuyruk()), "kuyruga yazilmadi"
     assert not any("icra" in s or sir in s for s in o.kuyruk()), "ileti kuyruga girdi"
-    esit(o.kos("havuz", "uret", env={"TENET_HAVUZ_ARAC": arac})[0], 2, "dogrudan komut cikis kodu")
+    esit(o.kos("havuz", "uret", env={"TENETBRAIN_HAVUZ_ARAC": arac})[0], 2, "dogrudan komut cikis kodu")
 
 
 def main():

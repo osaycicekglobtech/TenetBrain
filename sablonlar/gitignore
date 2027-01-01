@@ -1,4 +1,4 @@
-# Tenet
+# TenetBrain
 kanit/
 .kapi/
 durum.tsv
@@ -7,4 +7,4 @@ durum.tsv
 .env*
 *.pem
 *.key
-.tenet/makbuz/
+.tenetbrain/makbuz/

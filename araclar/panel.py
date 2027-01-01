@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Tenet paneli v2 (F7, F9): tek bakista projeler, sohbetler, token ve limitler, son isler, uyarilar;
+"""TenetBrain paneli v2 (F7, F9): tek bakista projeler, sohbetler, token ve limitler, son isler, uyarilar;
 v2: gorevler (acik, geciken), projeler arasi aktif konular, son 10 sohbet izi basligi.
 
 Kullanim:
@@ -9,7 +9,7 @@ Kullanim:
   panel.py kaydet <surum>      yayindan sonra panel/artifact.json'a yeni surumu yazar
 
 Gizlilik: sohbet metni okunmaz; yalniz baslik, zaman, sayi. Hukuk izli her sey yalniz "hukuk" toplami olur;
-her metin tenet_ortak.cikis_suz suzgecinden (arac "panel": disari sayilir) gecer. Yollar TENET_* ile degisir.
+her metin tenetbrain_ortak.cikis_suz suzgecinden (arac "panel": disari sayilir) gecer. Yollar TENETBRAIN_* ile degisir.
 Yalniz standart kutuphane, /usr/bin/python3 3.9.
 """
 import datetime
@@ -32,7 +32,7 @@ def _yukle(ad, dosya):
     return m
 
 
-ortak = _yukle("tenet_ortak_panel", "tenet_ortak.py")
+ortak = _yukle("tenetbrain_ortak_panel", "tenetbrain_ortak.py")
 sayac = _yukle("sayac_panel", "sayac.py")
 gorev = _yukle("gorev_panel", "gorev.py")
 iz = _yukle("iz_panel", "iz.py")
@@ -60,7 +60,7 @@ def yollar():
         "doktor": os.path.join(kok, "yedekler", "doktor-son.txt"),
         "kontrol": os.path.join(kok, "yedekler", "kontrol-son.txt"),
         "oturum_sayac": os.path.join(kok, "yedekler", "sayac", "oturum"),
-        "agy": os.environ.get("TENET_AGY_DIR") or ev("~/.gemini/antigravity-cli"),
+        "agy": os.environ.get("TENETBRAIN_AGY_DIR") or ev("~/.gemini/antigravity-cli"),
     })
     return y
 
@@ -138,11 +138,11 @@ def zaman_coz(s):
 
 # ---------------------------------------------------------------- projeler
 def proje_listesi():
-    """projeler.tsv satirlari + Tenet kokunun kendisi. Hukuk yollari yalniz sayilir."""
+    """projeler.tsv satirlari + TenetBrain kokunun kendisi. Hukuk yollari yalniz sayilir."""
     y = yollar()
     liste, hukuk = [], 0
     gorulen = set()
-    adaylar = [("Tenet", y["kok"])]
+    adaylar = [("TenetBrain", y["kok"])]
     for i, satir in enumerate((oku(y["projeler_tsv"]) or "").splitlines()):
         parca = satir.split("\t")
         if i == 0 and parca[:1] == ["ad"]:
@@ -162,8 +162,8 @@ def proje_listesi():
 
 
 def makbuzlar(yol):
-    """<proje>/.tenet/makbuz/*.md -> [{arac, zaman, ozet}] (yeniden eskiye)."""
-    d = os.path.join(yol, ".tenet", "makbuz")
+    """<proje>/.tenetbrain/makbuz/*.md -> [{arac, zaman, ozet}] (yeniden eskiye)."""
+    d = os.path.join(yol, ".tenetbrain", "makbuz")
     sonuc = []
     for f in glob.glob(os.path.join(d, "*.md")):
         metin = oku(f) or ""
@@ -190,7 +190,7 @@ def makbuzlar(yol):
 
 
 def durum_dosyasi(yol):
-    for aday in (os.path.join(yol, ".tenet", "DURUM.md"), os.path.join(yol, "DURUM.md")):
+    for aday in (os.path.join(yol, ".tenetbrain", "DURUM.md"), os.path.join(yol, "DURUM.md")):
         if os.path.isfile(aday):
             return aday
     return None
@@ -527,8 +527,8 @@ def uyarilar_topla(token, sohbetler, limit, denemeler):
     doktor = {"zaman": None, "bulgu": [], "var": dok is not None}
     if dok:
         satirlar = dok.splitlines()
-        if satirlar and satirlar[0].startswith("tenet doktor"):
-            doktor["zaman"] = satirlar[0].replace("tenet doktor", "").strip()
+        if satirlar and satirlar[0].startswith("tenetbrain doktor"):
+            doktor["zaman"] = satirlar[0].replace("tenetbrain doktor", "").strip()
         doktor["bulgu"] = [v for v in (suz(s[2:], 160) for s in satirlar if s.startswith("- ")) if v]
     for b in doktor["bulgu"]:
         u.append({"tur": "doktor", "duzey": "yuksek", "metin": b})
@@ -714,7 +714,7 @@ def komut_yayinla(argv):
     sayfa = os.path.join(y["uretilen"], "index.html")
     if not a.get("slug"):
         print("YENI: mcp__claude-artifacts__publish_files files=[{as:index.html, path:%s}] "
-              "title='Tenet paneli' icon=chart; sonra panel/artifact.json'a slug yaz" % sayfa)
+              "title='TenetBrain paneli' icon=chart; sonra panel/artifact.json'a slug yaz" % sayfa)
         return 0
     print("Claude oturumu icin (paylasma yapma, read degerini koru):")
     print("1) mcp__claude-artifacts__get_artifact slug=%s  -> version, read" % a["slug"])

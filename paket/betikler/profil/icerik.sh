@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# icerik.sh: Tenet icerik profili ek kapisi: bicim ve kaynak denetimi; hukuk isaretli projeyi reddeder (cikis 3)
+# icerik.sh: TenetBrain icerik profili ek kapisi: bicim ve kaynak denetimi; hukuk isaretli projeyi reddeder (cikis 3)
 # Kullanim: icerik.sh [proje_koku]   (varsayilan: bulunulan klasor). Cikis: 0 GECTI, 1 KALDI, 2 ortam, 3 REDDEDILDI
 set -u
 D="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"

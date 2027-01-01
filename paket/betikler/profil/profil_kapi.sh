@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# profil_kapi.sh: manifest.json "profil" alanina gore ek kapiyi kosar (Tenet 6.1).
+# profil_kapi.sh: manifest.json "profil" alanina gore ek kapiyi kosar (TenetBrain 6.1).
 # yazilim (varsayilan) icin ek kapi yoktur: kapi.sh ve entegrasyon.sh yeterlidir, cikis 0.
 # Kullanim: profil_kapi.sh [proje_koku]. Cikis: ek betigin cikisi (0 GECTI, 1 KALDI, 2 ortam, 3 REDDEDILDI)
 set -u

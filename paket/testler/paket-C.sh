@@ -1,5 +1,5 @@
 #!/bin/bash
-# v2.9 durum_yaz.sh testleri ve entegrasyonla birlikte calisma  (Tenet paket C)
+# v2.9 durum_yaz.sh testleri ve entegrasyonla birlikte calisma  (TenetBrain paket C)
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 BETIK="${SC_BETIK:-$SP/../betikler}"

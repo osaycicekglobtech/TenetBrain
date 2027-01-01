@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tenet profil ek kapilari (TASARIM 6.1): oyun varlik denetimi, video kontrol listesi, icerik bicim ve kaynak.
+"""TenetBrain profil ek kapilari (TASARIM 6.1): oyun varlik denetimi, video kontrol listesi, icerik bicim ve kaynak.
 
 Kullanim: profil_denetim.py <oyun|video|icerik> [proje_koku]
 Ayarlar manifest.json icinde "profil_ayar": {"oyun": {...}, "video": {...}, "icerik": {...}}.
@@ -21,7 +21,7 @@ def gercek(yol):
 
 
 def hukuk_kok():
-    return gercek(os.environ.get("TENET_HUKUK_KOK") or HUKUK_KOK_VARSAYILAN)
+    return gercek(os.environ.get("TENETBRAIN_HUKUK_KOK") or HUKUK_KOK_VARSAYILAN)
 
 
 def hukuk_yolu_mu(yol):
@@ -185,7 +185,7 @@ def icerik(kok, ayar, m):
             dosyalar += [os.path.join(kokdz, a) for a in sorted(ad_l) if a.endswith(uzantilar)]
     neden = hukuk_isaretli(kok, m, dosyalar)
     if neden:
-        print("PROFIL_KAPI: REDDEDILDI icerik (hukuk Tenet disidir: %s)" % neden)
+        print("PROFIL_KAPI: REDDEDILDI icerik (hukuk TenetBrain disidir: %s)" % neden)
         return 3
     d = Denetim("icerik")
     d.kontrol("icerik klasoru var ve bos degil (%s)" % os.path.relpath(klasor, kok), bool(dosyalar))
@@ -223,7 +223,7 @@ def main(argv):
         return 2
     m = manifest_oku(kok)
     ayar = (m.get("profil_ayar") or {}).get(argv[0]) or {}
-    print("Tenet profil kapisi: %s (%s)" % (argv[0], kok))
+    print("TenetBrain profil kapisi: %s (%s)" % (argv[0], kok))
     if argv[0] == "oyun":
         return oyun(kok, ayar)
     if argv[0] == "video":

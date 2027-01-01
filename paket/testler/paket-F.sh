@@ -1,5 +1,5 @@
 #!/bin/bash
-# Paket F: manifest kimligi yarisi (Codex v3.1 bulgusu). Kullanim: yaris.sh <surum>  (Tenet paket F)
+# Paket F: manifest kimligi yarisi (Codex v3.1 bulgusu). Kullanim: yaris.sh <surum>  (TenetBrain paket F)
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 BETIK="${SC_BETIK:-$SP/../betikler}"

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# Tenet kancalarinin ortak islevleri (alt-ajan-denetim.py, tenet-denetim.py). 09.12.2026.
+# TenetBrain kancalarinin ortak islevleri (alt-ajan-denetim.py, tenetbrain-denetim.py). 09.12.2026.
 import glob
 import json
 import os
@@ -7,7 +7,7 @@ import re
 import time
 import unicodedata
 
-OTURUMLAR = os.environ.get("TENET_OTURUMLAR") or os.path.expanduser(
+OTURUMLAR = os.environ.get("TENETBRAIN_OTURUMLAR") or os.path.expanduser(
     "~/Library/Application Support/Claude/claude-code-sessions")  # ortam degiskeni yalniz sinama
 MODEL_DESENI = re.compile(r"(?<![A-Z])(OPUS|SONNET|HAIKU|FABLE)(?![A-Z])")
 _CEVIR = str.maketrans("İıÖöÜüŞşÇçĞğ", "IiOoUuSsCcGg")
@@ -62,19 +62,19 @@ def oturum_basligi(cli_kimlik):
     return None
 
 
-# ---------------------------------------------------------------- hata kuyrugu (Tenet F3, 09.12.2026)
+# ---------------------------------------------------------------- hata kuyrugu (TenetBrain F3, 09.12.2026)
 _KUYRUK_BASLIK = "zaman\tarac\tkaynak\tbelirti\tkanit_yolu\n"
 
 
 def _suzgec():
-    """~/Tenet/araclar/tenet_ortak.py (cikis_suz_neden; eski: hukuk_mu, maskele); yuklenemezse None."""
+    """~/TenetBrain/araclar/tenetbrain_ortak.py (cikis_suz_neden; eski: hukuk_mu, maskele); yuklenemezse None."""
     import importlib.util
-    for kok in (os.environ.get("TENET_KOK"), os.path.expanduser("~/Tenet")):
-        yol = os.path.join(kok, "araclar", "tenet_ortak.py") if kok else ""
+    for kok in (os.environ.get("TENETBRAIN_KOK"), os.path.expanduser("~/TenetBrain")):
+        yol = os.path.join(kok, "araclar", "tenetbrain_ortak.py") if kok else ""
         if not yol or not os.path.isfile(yol):
             continue
         try:
-            spec = importlib.util.spec_from_file_location("tenet_suzgec", yol)
+            spec = importlib.util.spec_from_file_location("tenetbrain_suzgec", yol)
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
             return mod
@@ -84,7 +84,7 @@ def _suzgec():
 
 
 def kuyruga_yaz(kanca, neden):
-    """Kanca reddini Tenet hata kuyruguna bir satir olarak ekler (arac=claude, kaynak=kanca).
+    """Kanca reddini TenetBrain hata kuyruguna bir satir olarak ekler (arac=claude, kaynak=kanca).
     Alt surec acmaz; kilitli ekler (en cok ~0.3 sn bekler); hicbir kosulda hata vermez."""
     try:
         import datetime
@@ -106,8 +106,8 @@ def kuyruga_yaz(kanca, neden):
         belirti = belirti.replace("\t", " ")
         zaman = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
         satir = "\t".join([zaman, "claude", "kanca", belirti, ""]) + "\n"
-        kok = os.environ.get("TENET_KOK") or os.path.expanduser("~/Tenet")
-        yol = os.environ.get("TENET_KUYRUK") or os.path.join(kok, "acik-kaynak", "hata-kuyrugu.tsv")
+        kok = os.environ.get("TENETBRAIN_KOK") or os.path.expanduser("~/TenetBrain")
+        yol = os.environ.get("TENETBRAIN_KUYRUK") or os.path.join(kok, "acik-kaynak", "hata-kuyrugu.tsv")
         d = os.path.dirname(yol)
         if not os.path.isdir(d):
             return False

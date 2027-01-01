@@ -1,5 +1,5 @@
 #!/bin/bash
-# Paket D: K-060 onay gecerliligi, bariyerler ve kurtarma yollari  (Tenet paket D)
+# Paket D: K-060 onay gecerliligi, bariyerler ve kurtarma yollari  (TenetBrain paket D)
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 BETIK="${SC_BETIK:-$SP/../betikler}"

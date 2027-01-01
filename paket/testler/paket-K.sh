@@ -1,5 +1,5 @@
 #!/bin/bash
-# Paket K: agac (ana is) / dal (is) / yaprak (adim) duzeni, is_agaci.sh (K-067)  (Tenet paket K)
+# Paket K: agac (ana is) / dal (is) / yaprak (adim) duzeni, is_agaci.sh (K-067)  (TenetBrain paket K)
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 BETIK="${SC_BETIK:-$SP/../betikler}"

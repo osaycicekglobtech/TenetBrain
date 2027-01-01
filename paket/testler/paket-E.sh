@@ -1,5 +1,5 @@
 #!/bin/bash
-# Paket E: K-061 kapi kurallarinin YESIL'den sonra degismesi  (Tenet paket E)
+# Paket E: K-061 kapi kurallarinin YESIL'den sonra degismesi  (TenetBrain paket E)
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 BETIK="${SC_BETIK:-$SP/../betikler}"

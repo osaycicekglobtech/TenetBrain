@@ -7,12 +7,12 @@ import subprocess
 import tempfile
 
 EV = os.path.expanduser("~")
-KANCALAR = os.environ.get("TENET_KANCALAR") or os.path.join(EV, ".claude/hooks")
+KANCALAR = os.environ.get("TENETBRAIN_KANCALAR") or os.path.join(EV, ".claude/hooks")
 BASH = os.path.join(KANCALAR, "bash-denetim.py")
 YARD = os.path.join(KANCALAR, "yardimci-guvenlik.py")
 # Sinama redleri canli hata kuyruguna dusmesin (hata 11)
 KUYRUK = os.path.join(tempfile.mkdtemp(prefix="kanca-sina-"), "kuyruk.tsv")
-ORTAM = dict(os.environ, TENET_KUYRUK=KUYRUK)
+ORTAM = dict(os.environ, TENETBRAIN_KUYRUK=KUYRUK)
 MADDE = ("GUVENLIK: Kabuk komutu kosma (test, dogrulama, temizlik, git dahil); HOME ve diger ortam "
          "degiskenlerini degistirme; hicbir sey silme; yalniz verilen calisma agacindaki dosyalari duzenle. "
          "Olcumu ve commit'i ben yapacagim.")

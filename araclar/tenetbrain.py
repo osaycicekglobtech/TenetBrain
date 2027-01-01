@@ -1,11 +1,11 @@
 #!/usr/bin/python3
-"""Tenet tek komut: esitle, doktor, kontrol, hata, proje, geri-al, yedekle, durum, makbuz, devral, ara, havuz.
+"""TenetBrain tek komut: esitle, doktor, kontrol, hata, proje, geri-al, yedekle, durum, makbuz, devral, ara, havuz.
 
-Kullanim: /usr/bin/python3 ~/Tenet/araclar/tenet.py <komut> [secenekler]
+Kullanim: /usr/bin/python3 ~/TenetBrain/araclar/tenetbrain.py <komut> [secenekler]
 Yalniz standart kutuphane; /usr/bin/python3 3.9 ile calisir.
-Sinama icin ortam gecersiz kilmalari: TENET_KOK, TENET_CLAUDE_MD, TENET_CODEX_DIR,
-TENET_GEMINI_DIR, TENET_YEDEK_KOK (Drive yedek klasoru), TENET_TRASH (cop komutu ya da "yok"),
-TENET_HAVUZ_ARAC (havuz.py yolu).
+Sinama icin ortam gecersiz kilmalari: TENETBRAIN_KOK, TENETBRAIN_CLAUDE_MD, TENETBRAIN_CODEX_DIR,
+TENETBRAIN_GEMINI_DIR, TENETBRAIN_YEDEK_KOK (Drive yedek klasoru), TENETBRAIN_TRASH (cop komutu ya da "yok"),
+TENETBRAIN_HAVUZ_ARAC (havuz.py yolu).
 """
 import datetime
 import difflib
@@ -21,11 +21,11 @@ import tempfile
 
 ARACLAR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ARACLAR)
-from tenet_ortak import belge_hukuk_izi, cikis_suz, cikis_suz_neden, hukuk_mu, maskele  # noqa: E402,F401
+from tenetbrain_ortak import belge_hukuk_izi, cikis_suz, cikis_suz_neden, hukuk_mu, maskele  # noqa: E402,F401
 
-IMPORT_SATIRI = "@~/Tenet/TENET.md"
-BASLIK_ISARET = "<!-- TENET URETILDI"
-TAVAN_TENET = 4096
+IMPORT_SATIRI = "@~/TenetBrain/TENETBRAIN.md"
+BASLIK_ISARET = "<!-- TENETBRAIN URETILDI"
+TAVAN_TENETBRAIN = 4096
 TAVAN_CLAUDE = 22 * 1024
 TAVAN_PROJE_AGENTS = 1536
 TAVAN_DURUM = 3000
@@ -39,12 +39,12 @@ CLAUDE_ETIKET = "claude-CLAUDE.md"
 # ---------------------------------------------------------------- yollar
 def yollar():
     ev = os.path.expanduser
-    kok = os.environ.get("TENET_KOK") or ev("~/Tenet")
-    codex = os.environ.get("TENET_CODEX_DIR") or ev("~/.codex")
-    gemini = os.environ.get("TENET_GEMINI_DIR") or ev("~/.gemini/config")
+    kok = os.environ.get("TENETBRAIN_KOK") or ev("~/TenetBrain")
+    codex = os.environ.get("TENETBRAIN_CODEX_DIR") or ev("~/.codex")
+    gemini = os.environ.get("TENETBRAIN_GEMINI_DIR") or ev("~/.gemini/config")
     return {
         "kok": kok,
-        "tenet": os.path.join(kok, "TENET.md"),
+        "tenetbrain": os.path.join(kok, "TENETBRAIN.md"),
         "kurallar": os.path.join(kok, "kurallar"),
         "yerel": os.path.join(kok, "adaptorler", "yerel"),
         "uretilen": os.path.join(kok, "adaptorler", "uretilen.json"),
@@ -52,7 +52,7 @@ def yollar():
         "son": os.path.join(kok, "yedekler", "esitle-son"),
         "kuyruk": os.path.join(kok, "acik-kaynak", "hata-kuyrugu.tsv"),
         "projeler": os.path.join(kok, "projeler.tsv"),
-        "claude": os.environ.get("TENET_CLAUDE_MD") or ev("~/.claude/CLAUDE.md"),
+        "claude": os.environ.get("TENETBRAIN_CLAUDE_MD") or ev("~/.claude/CLAUDE.md"),
         "codex_agents": os.path.join(codex, "AGENTS.md"),
         "codex_hooks": os.path.join(codex, "hooks.json"),
         "codex_config": os.path.join(codex, "config.toml"),
@@ -89,7 +89,7 @@ def yaz_atomik(yol, metin):
     d = os.path.dirname(hedef)
     if d:
         os.makedirs(d, exist_ok=True)
-    fd, gecici = tempfile.mkstemp(dir=d or ".", prefix=".tenet-", suffix=".yaz")
+    fd, gecici = tempfile.mkstemp(dir=d or ".", prefix=".tenetbrain-", suffix=".yaz")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(metin)
@@ -138,7 +138,7 @@ def hata_ekle(belirti, arac=None, kaynak="elle", kanit=""):
     y = yollar()
     if hukuk_mu(belirti, kanit) or cikis_suz_neden(belirti + "\n" + (kanit or ""), {"hedef": "dosya"})[1] == "hukuk":
         return False, "reddedildi: hukuk izi hata kuyruguna girmez"  # F6: icerik de suzulur
-    arac = arac or os.environ.get("TENET_ARAC") or "bilinmiyor"
+    arac = arac or os.environ.get("TENETBRAIN_ARAC") or "bilinmiyor"
     belirti = maskele(temizle(belirti))[:300]
     kanit = maskele(temizle(kanit))
     if not belirti:
@@ -183,7 +183,7 @@ def komut_hata(argv):
         hedef = kuyruk_al()
         print(hedef if hedef else "0")
         return 0
-    kullanim = ('kullanim: tenet.py hata "<belirti>" [--arac X] [--kanit YOL] [--kaynak K] '
+    kullanim = ('kullanim: tenetbrain.py hata "<belirti>" [--arac X] [--kanit YOL] [--kaynak K] '
                 '| hata bekleyen | hata ayikla --al')
     if argv and argv[0] in ("bekleyen", "ayikla"):
         print("taninmayan alt komut bicimi: hata %s\n%s" % (" ".join(argv), kullanim), file=sys.stderr)
@@ -207,7 +207,7 @@ def komut_hata(argv):
         belirti = a if belirti is None else belirti + " " + a
         i += 1
     if not belirti:
-        print('kullanim: tenet.py hata "<belirti>" [--arac X] [--kanit YOL] [--kaynak K] '
+        print('kullanim: tenetbrain.py hata "<belirti>" [--arac X] [--kanit YOL] [--kaynak K] '
               '| hata bekleyen | hata ayikla --al', file=sys.stderr)
         return 2
     ok, ileti = hata_ekle(belirti, arac=arac, kaynak=kaynak, kanit=kanit)
@@ -217,7 +217,7 @@ def komut_hata(argv):
 
 # ---------------------------------------------------------------- hukuk taramasi
 def kural_dosyalari(y):
-    dosyalar = [y["tenet"]]
+    dosyalar = [y["tenetbrain"]]
     for kok in (y["kurallar"], y["yerel"]):
         for d, _, fs in os.walk(kok):
             dosyalar.extend(os.path.join(d, f) for f in sorted(fs) if not f.startswith("."))
@@ -225,7 +225,7 @@ def kural_dosyalari(y):
 
 
 def hukuk_taramasi(y):
-    """TENET.md, kurallar/ ve adaptorler/yerel/ icinde hukuk izi olan dosyalar (goreli yol)."""
+    """TENETBRAIN.md, kurallar/ ve adaptorler/yerel/ icinde hukuk izi olan dosyalar (goreli yol)."""
     bulunan = []
     for yol in kural_dosyalari(y):
         metin = oku(yol)
@@ -236,13 +236,13 @@ def hukuk_taramasi(y):
 
 # ---------------------------------------------------------------- uretim
 def baslik(govde, kaynak_ad):
-    return ("%s · kaynak ~/Tenet/TENET.md + adaptorler/yerel/%s · zaman %s · ozet sha256:%s · "
-            "ELLE DUZENLEME: degisiklik TENET.md ya da yerel eke yazilir, sonra tenet.py esitle -->"
+    return ("%s · kaynak ~/TenetBrain/TENETBRAIN.md + adaptorler/yerel/%s · zaman %s · ozet sha256:%s · "
+            "ELLE DUZENLEME: degisiklik TENETBRAIN.md ya da yerel eke yazilir, sonra tenetbrain.py esitle -->"
             % (BASLIK_ISARET, kaynak_ad, zaman_iso(), sha(govde)[:12]))
 
 
-def govde_uret(tenet_metin, yerel_metin):
-    govde = tenet_metin.rstrip("\n") + "\n"
+def govde_uret(tenetbrain_metin, yerel_metin):
+    govde = tenetbrain_metin.rstrip("\n") + "\n"
     yerel_metin = (yerel_metin or "").strip("\n")
     if yerel_metin:
         govde += "\n<!-- YEREL EK (adaptorler/yerel) -->\n" + yerel_metin + "\n"
@@ -259,8 +259,8 @@ def kanca_komutu(arac, betik=KANCA_ACILIS):
 
 
 def bizim_kanca_mi(handler, betik=None):
-    """Tenet'in urettigi kanca (araclar/kanca_*.py) mi; betik verilirse yalniz o betik
-    (esitle bir olayda yalniz kendi betigini yeniler, baska Tenet kancasini silmez)."""
+    """TenetBrain'in urettigi kanca (araclar/kanca_*.py) mi; betik verilirse yalniz o betik
+    (esitle bir olayda yalniz kendi betigini yeniler, baska TenetBrain kancasini silmez)."""
     if not isinstance(handler, dict):
         return False
     komut = str(handler.get("command", ""))
@@ -288,7 +288,7 @@ def json_oku(metin):
 
 def codex_hooks_uret(eski_metin):
     """Codex hooks.json: {"hooks": {Olay: [{matcher, hooks:[{type,command,timeout}]}]}}.
-    Baska kancalar korunur, eski Tenet girdisi degistirilir."""
+    Baska kancalar korunur, eski TenetBrain girdisi degistirilir."""
     veri = json_oku(eski_metin)
     kancalar = veri.setdefault("hooks", {})
     if not isinstance(kancalar, dict):
@@ -299,7 +299,7 @@ def codex_hooks_uret(eski_metin):
             if isinstance(g, dict) and isinstance(g.get("hooks"), list):
                 kalan = [h for h in g["hooks"] if not bizim_kanca_mi(h, betik)]
                 if not kalan:
-                    continue  # yalniz Tenet kancasi olan grup yeniden yazilir
+                    continue  # yalniz TenetBrain kancasi olan grup yeniden yazilir
                 if len(kalan) != len(g["hooks"]):
                     g = dict(g, hooks=kalan)  # ayni gruptaki baska kancalar korunur
             yeni.append(g)
@@ -314,9 +314,9 @@ def codex_hooks_uret(eski_metin):
 def gemini_hooks_uret(eski_metin):
     """agy hooks.json: {"<kanca adi>": {"SessionStart": [{type,command,timeout}]}} (duz liste)."""
     veri = json_oku(eski_metin)
-    veri["tenet-acilis"] = {"SessionStart": [{"type": "command", "command": kanca_komutu("agy"), "timeout": 10}]}
+    veri["tenetbrain-acilis"] = {"SessionStart": [{"type": "command", "command": kanca_komutu("agy"), "timeout": 10}]}
     # agy'de PreCompact ve UserPromptSubmit karsiligi yok (ikilideki resmi belge); yalniz Stop.
-    veri["tenet-sureklilik"] = {"Stop": [{"type": "command", "command": kanca_komutu("agy", KANCA_SUREKLILIK),
+    veri["tenetbrain-sureklilik"] = {"Stop": [{"type": "command", "command": kanca_komutu("agy", KANCA_SUREKLILIK),
                                           "timeout": 10}]}
     return json.dumps(veri, ensure_ascii=False, indent=2) + "\n"
 
@@ -371,12 +371,12 @@ def elle_eklenenler(taban, simdiki):
 def planla(y):
     """Donus: (plan, bilgiler). plan: [(etiket, yol, yeni_metin, gocler)];
     gocler: {yerel_yol: yeni yerel ek}; bilgiler: kuyruga dusecek bilgi satirlari."""
-    tenet = oku(y["tenet"])
-    if tenet is None:
-        raise SystemExit("hata: TENET.md yok: " + y["tenet"])
-    boyut = len(tenet.encode("utf-8"))
-    if boyut > TAVAN_TENET:
-        raise SystemExit("hata (T1): TENET.md %d bayt, tavan %d; uretim yapilmadi" % (boyut, TAVAN_TENET))
+    tenetbrain = oku(y["tenetbrain"])
+    if tenetbrain is None:
+        raise SystemExit("hata: TENETBRAIN.md yok: " + y["tenetbrain"])
+    boyut = len(tenetbrain.encode("utf-8"))
+    if boyut > TAVAN_TENETBRAIN:
+        raise SystemExit("hata (T1): TENETBRAIN.md %d bayt, tavan %d; uretim yapilmadi" % (boyut, TAVAN_TENETBRAIN))
     izli = hukuk_taramasi(y)
     if izli:
         raise SystemExit("hata: hukuk izi bulundu, uretim yapilmadi: " + ", ".join(izli))
@@ -405,7 +405,7 @@ def planla(y):
         elif uretilmis_mi(eski) and kayit.get(yol) and kayit[yol] != sha(eski):
             # E14: uretilmis dosyaya elle eklenen satirlar yerel eke GOC olarak tasinir
             onceki = oku(os.path.join(y["son"], etiket))
-            taban = govde_ayir(onceki) if uretilmis_mi(onceki) else govde_uret(tenet, yerel)
+            taban = govde_ayir(onceki) if uretilmis_mi(onceki) else govde_uret(tenetbrain, yerel)
             ek, sil = elle_eklenenler(taban, govde_ayir(eski))
             ek = [maskele(s) for s in ek]  # yerel ek git'te izlenir: sirlar maskelenir
             if ek and (belge_hukuk_izi("\n".join(ek)) or cikis_suz_neden(
@@ -417,7 +417,7 @@ def planla(y):
                 gocler[yerel_yol] = yerel
             bilgiler.append("esitle: elle degisiklik %s; +%d satir yerel eke (%s) tasindi, -%d satir yedekte"
                             % (yol, len(ek), yerel_ad, sil))
-        govde = govde_uret(tenet, yerel)
+        govde = govde_uret(tenetbrain, yerel)
         if eski is not None and govde_ayir(eski) == govde:
             yeni = eski  # icerik ayni: zaman damgasi degismesin
         else:
@@ -491,7 +491,7 @@ def komut_esitle(argv):
             if oku(son) != yeni:
                 yaz_atomik(son, yeni)  # E14 karsilastirmasi icin son uretilen hal (git disi)
     for b in bilgiler:
-        hata_ekle(b, arac="tenet", kaynak="esitle")
+        hata_ekle(b, arac="tenetbrain", kaynak="esitle")
     kayit = {"surum": 1, "zaman": zaman_iso(), "dosyalar": {}}
     for etiket, yol, yeni, g in plan:
         if etiket != CLAUDE_ETIKET:
@@ -509,11 +509,11 @@ HAVUZ_SURE = 180
 
 
 def havuz_kos(y, argv):
-    """~/Projects/ortak-havuz aracini Tenet'teki ayarla kosar. Donus: (kod, cikti); ayar yoksa (None, '')."""
+    """~/Projects/ortak-havuz aracini TenetBrain'teki ayarla kosar. Donus: (kod, cikti); ayar yoksa (None, '')."""
     ayar = os.path.join(y["kok"], "adaptorler", "havuz", "ayar.json")
     if not os.path.isfile(ayar):
         return None, ""
-    arac = os.environ.get("TENET_HAVUZ_ARAC") or os.path.expanduser("~/Projects/ortak-havuz/havuz.py")
+    arac = os.environ.get("TENETBRAIN_HAVUZ_ARAC") or os.path.expanduser("~/Projects/ortak-havuz/havuz.py")
     if not os.path.isfile(arac):
         return 3, "ortak-havuz araci yok (SSD takili mi?): " + arac
     try:
@@ -534,14 +534,14 @@ def havuz_esitle(y):
         satirlar = maskele(cikti).splitlines() or ["cikti yok"]
         print("havuz %s: %s" % (komut, satirlar[-1] if kod == 0 else "HATA %d, %s" % (kod, satirlar[0])))
         if kod:  # kuyruga yalniz kod girer: ileti not icerigi tasiyabilir, hukuk sozcugu kaydi reddettirir
-            tamam, ileti = hata_ekle("havuz %s basarisiz (cikis %d); ayrinti: tenet.py havuz %s --kuru"
-                                     % (komut, kod, komut), arac="tenet", kaynak="esitle")
+            tamam, ileti = hata_ekle("havuz %s basarisiz (cikis %d); ayrinti: tenetbrain.py havuz %s --kuru"
+                                     % (komut, kod, komut), arac="tenetbrain", kaynak="esitle")
             if not tamam:
                 print("havuz hatasi kuyruga yazilamadi: " + ileti)
 
 
 def komut_havuz(argv):
-    """tenet.py havuz [uret|topla|doktor|talimat] ...: havuz.py'ye aktarir; secenek yoksa topla + uret."""
+    """tenetbrain.py havuz [uret|topla|doktor|talimat] ...: havuz.py'ye aktarir; secenek yoksa topla + uret."""
     y = yollar()
     if not argv:
         havuz_esitle(y)
@@ -653,7 +653,7 @@ def projeler_oku(y):
 def komut_proje(argv):
     y = yollar()
     if not argv or argv[0] not in ("ekle", "listele"):
-        print("kullanim: tenet.py proje ekle <yol> [--profil yazilim|oyun|video|icerik] | proje listele",
+        print("kullanim: tenetbrain.py proje ekle <yol> [--profil yazilim|oyun|video|icerik] | proje listele",
               file=sys.stderr)
         return 2
     if argv[0] == "listele":
@@ -680,7 +680,7 @@ def komut_proje(argv):
         return 2
     yol = os.path.realpath(os.path.expanduser(rest[0]))
     if hukuk_mu(yol):
-        print("reddedildi: hukuk yolu Tenet'e girmez", file=sys.stderr)
+        print("reddedildi: hukuk yolu TenetBrain'e girmez", file=sys.stderr)
         return 3
     if not os.path.isdir(yol):
         print("klasor yok: " + yol, file=sys.stderr)
@@ -702,7 +702,7 @@ def kanca_farklari():
     """kancalar/ (kaynak) ile canli Claude kanca klasoru arasinda [(ad, durum)]; durum: yok | farkli."""
     y = yollar()
     kaynak = os.path.join(y["kok"], "kancalar")
-    canli = os.environ.get("TENET_HOOKS") or os.path.expanduser("~/.claude/hooks")
+    canli = os.environ.get("TENETBRAIN_HOOKS") or os.path.expanduser("~/.claude/hooks")
     farklar = []
     if not os.path.isdir(kaynak):
         return farklar, kaynak, canli
@@ -721,7 +721,7 @@ def komut_kanca(argv):
     """kanca fark: kaynak ile canli kopyayi karsilastirir (1: fark var). kanca kur: kaynagi canliya kopyalar;
     ezilen dosya yedekler/ altina alinir. settings.json'a dokunmaz."""
     if argv not in (["fark"], ["kur"]):
-        print("kullanim: tenet.py kanca fark|kur", file=sys.stderr)
+        print("kullanim: tenetbrain.py kanca fark|kur", file=sys.stderr)
         return 2
     farklar, kaynak, canli = kanca_farklari()
     if argv == ["fark"]:
@@ -732,7 +732,7 @@ def komut_kanca(argv):
     os.makedirs(canli, exist_ok=True)
     yedek = os.path.join(yollar()["yedek"], "kancalar-" + simdi().strftime("%Y%m%d-%H%M%S"))
     # ortak modul once: yeni kanca eski ortakla bir an bile calismasin
-    for ad, d in sorted(farklar, key=lambda f: f[0] != "tenet_ortak.py"):
+    for ad, d in sorted(farklar, key=lambda f: f[0] != "tenetbrain_ortak.py"):
         hedef = os.path.join(canli, ad)
         if d == "farkli":
             os.makedirs(yedek, exist_ok=True)
@@ -744,12 +744,12 @@ def komut_kanca(argv):
 
 
 def doktor_bulgular(y):
-    bulgular = ["kanca kaynaktan farkli: %s (%s); tenet.py kanca kur" % f for f in kanca_farklari()[0]]
-    tenet = oku(y["tenet"])
-    if tenet is None:
-        bulgular.append("TENET.md yok: " + y["tenet"])
-    elif len(tenet.encode("utf-8")) > TAVAN_TENET:
-        bulgular.append("TENET.md tavan asimi: %d > %d bayt" % (len(tenet.encode("utf-8")), TAVAN_TENET))
+    bulgular = ["kanca kaynaktan farkli: %s (%s); tenetbrain.py kanca kur" % f for f in kanca_farklari()[0]]
+    tenetbrain = oku(y["tenetbrain"])
+    if tenetbrain is None:
+        bulgular.append("TENETBRAIN.md yok: " + y["tenetbrain"])
+    elif len(tenetbrain.encode("utf-8")) > TAVAN_TENETBRAIN:
+        bulgular.append("TENETBRAIN.md tavan asimi: %d > %d bayt" % (len(tenetbrain.encode("utf-8")), TAVAN_TENETBRAIN))
     for g in hukuk_taramasi(y):
         bulgular.append("kural dosyasinda hukuk izi var (esitle uretmez): " + g)
     kayit_metin = oku(y["uretilen"])
@@ -773,7 +773,7 @@ def doktor_bulgular(y):
             elif beklenen != sha(metin):
                 bulgular.append("elle degisiklik cakismasi (hash tutmuyor): " + yol)
         if anahtar.endswith("hooks") and "kanca_acilis.py" not in metin:
-            bulgular.append("Tenet acilis kancasi yok: " + yol)
+            bulgular.append("TenetBrain acilis kancasi yok: " + yol)
     codex_ayar = oku(y["codex_config"]) or ""
     for m in re.finditer(r"^\[mcp_servers\.([^\].]+)", codex_ayar, re.M):
         if re.search(r"yarg|hukuk|uyap|mevzuat|ictihat", m.group(1), re.I):
@@ -797,7 +797,7 @@ def doktor_bulgular(y):
         if os.path.exists(agents) and os.path.getsize(agents) > TAVAN_PROJE_AGENTS:
             bulgular.append("proje AGENTS.md tavan asimi: %s %d > %d bayt" % (
                 ad, os.path.getsize(agents), TAVAN_PROJE_AGENTS))
-        durum = oku(os.path.join(yol, ".tenet", "DURUM.md"))
+        durum = oku(os.path.join(yol, ".tenetbrain", "DURUM.md"))
         if durum is not None and len(durum) > TAVAN_DURUM:
             bulgular.append("DURUM.md tavan asimi: %s %d > %d karakter" % (ad, len(durum), TAVAN_DURUM))
     return bulgular
@@ -808,7 +808,7 @@ def komut_doktor(argv):
     bulgular = doktor_bulgular(y)
     os.makedirs(y["yedek"], exist_ok=True)
     ayrinti = os.path.join(y["yedek"], "doktor-son.txt")
-    satirlar = ["tenet doktor " + zaman_iso()] + ["- " + b for b in bulgular] + (["temiz"] if not bulgular else [])
+    satirlar = ["tenetbrain doktor " + zaman_iso()] + ["- " + b for b in bulgular] + (["temiz"] if not bulgular else [])
     yaz_atomik(ayrinti, "\n".join(satirlar) + "\n")
     # ayni bulgu ayni gun bir kez kuyruga
     durum_yol = os.path.join(y["yedek"], "doktor-bildirilen.json")
@@ -821,7 +821,7 @@ def komut_doktor(argv):
     for b in bulgular:
         if b in gunluk:
             continue
-        hata_ekle(b, arac=os.environ.get("TENET_ARAC") or "tenet", kaynak="doktor", kanit=ayrinti)
+        hata_ekle(b, arac=os.environ.get("TENETBRAIN_ARAC") or "tenetbrain", kaynak="doktor", kanit=ayrinti)
         gunluk.append(b)
     yaz_atomik(durum_yol, json.dumps({bugun: gunluk}, ensure_ascii=False, indent=2) + "\n")
     if bulgular:
@@ -854,7 +854,7 @@ def kontrol_dosyalari(y):
 
 
 def _kural_normal(satir):
-    from tenet_ortak import katla
+    from tenetbrain_ortak import katla
     m = re.sub(r"\[k:[^\]]*\]", " ", satir)
     m = re.sub(r"[`*_]", "", katla(m))
     return re.sub(r"\s+", " ", m).strip(" .;")
@@ -903,7 +903,7 @@ def kontrol_bulgular(y, bugun=None):
                     if ilk not in KONTROL_PROJE_KOMUT and shutil.which(ilk) is None and not os.path.exists(os.path.expanduser(ilk)):
                         bulgular.append("komut yok: %s (%s)" % (ilk, yer))
             for hedef in _BAGLANTI.findall(satir):
-                # kurallar/claude.md baglantilari Claude'un kendi bellegine gider; Tenet orayi okumaz
+                # kurallar/claude.md baglantilari Claude'un kendi bellegine gider; TenetBrain orayi okumaz
                 if goreli != "kurallar/claude.md" and hedef.strip().lower() not in ad_dizini:
                     bulgular.append("kirik baglanti: [[%s]] (%s)" % (hedef.strip(), yer))
             if re.match(r"^\s*[-*] ", satir):
@@ -920,9 +920,9 @@ def kontrol_bulgular(y, bugun=None):
         dosyalar = sorted(set(x.rsplit(":", 1)[0] for x in yerler))
         if len(dosyalar) > 1:
             bulgular.append("tekrar kural: %s" % ", ".join(yerler))
-    tenet = oku(y["tenet"])
-    if tenet is not None and len(tenet.encode("utf-8")) > TAVAN_TENET:
-        bulgular.append("TENET.md tavan asimi: %d > %d bayt" % (len(tenet.encode("utf-8")), TAVAN_TENET))
+    tenetbrain = oku(y["tenetbrain"])
+    if tenetbrain is not None and len(tenetbrain.encode("utf-8")) > TAVAN_TENETBRAIN:
+        bulgular.append("TENETBRAIN.md tavan asimi: %d > %d bayt" % (len(tenetbrain.encode("utf-8")), TAVAN_TENETBRAIN))
     cekirdek = oku(y["claude"])
     if cekirdek is not None:
         if len(cekirdek.encode("utf-8")) > TAVAN_CLAUDE:
@@ -951,10 +951,10 @@ def _kontrol_bugun_bildirildi_mi(y, bugun):
 
 
 def komut_kontrol(argv):
-    """tenet.py kontrol: salt okunur; yalniz yedekler/kontrol-son.txt yazar ve gunde bir kez kuyruga
+    """tenetbrain.py kontrol: salt okunur; yalniz yedekler/kontrol-son.txt yazar ve gunde bir kez kuyruga
     kaynak=kontrol ozet satiri ekler. Cikis 0 (bulgular danisma niteliginde)."""
     if argv:
-        print("kullanim: tenet.py kontrol", file=sys.stderr)
+        print("kullanim: tenetbrain.py kontrol", file=sys.stderr)
         return 2
     y = yollar()
     bugun = simdi().date()
@@ -963,7 +963,7 @@ def komut_kontrol(argv):
     bulgular = [b for b in hepsi if not b.startswith("eski kural")]
     os.makedirs(y["yedek"], exist_ok=True)
     ayrinti = os.path.join(y["yedek"], "kontrol-son.txt")
-    satirlar = ["tenet kontrol " + zaman_iso()] + ["- " + b for b in bulgular] + (["temiz"] if not bulgular else [])
+    satirlar = ["tenetbrain kontrol " + zaman_iso()] + ["- " + b for b in bulgular] + (["temiz"] if not bulgular else [])
     satirlar += ["arsiv adayi: " + a for a in adaylar]
     yaz_atomik(ayrinti, "\n".join(satirlar) + "\n")
     if bulgular and not _kontrol_bugun_bildirildi_mi(y, bugun):
@@ -972,7 +972,7 @@ def komut_kontrol(argv):
             t = b.split(":", 1)[0]
             turler[t] = turler.get(t, 0) + 1
         ozet = ", ".join("%s %d" % (t, n) for t, n in sorted(turler.items()))
-        hata_ekle("kontrol: %d bulgu (%s)" % (len(bulgular), ozet), arac=os.environ.get("TENET_ARAC") or "tenet",
+        hata_ekle("kontrol: %d bulgu (%s)" % (len(bulgular), ozet), arac=os.environ.get("TENETBRAIN_ARAC") or "tenetbrain",
                   kaynak="kontrol", kanit=ayrinti)
     if bulgular:
         print("kontrol: %d bulgu (ayrinti %s)" % (len(bulgular), ayrinti))
@@ -983,17 +983,17 @@ def komut_kontrol(argv):
 
 # ---------------------------------------------------------------- yedekle
 def yedek_kok_bul():
-    if os.environ.get("TENET_YEDEK_KOK"):
-        d = os.environ["TENET_YEDEK_KOK"]
+    if os.environ.get("TENETBRAIN_YEDEK_KOK"):
+        d = os.environ["TENETBRAIN_YEDEK_KOK"]
         return d if os.path.isdir(d) else None
     adaylar = glob.glob(os.path.expanduser(
-        "~/Library/CloudStorage/*/*/TENET-YEDEKLERI"))
+        "~/Library/CloudStorage/*/*/TENETBRAIN-YEDEKLERI"))
     adaylar = [a for a in adaylar if os.path.isdir(a)]
     return adaylar[0] if adaylar else None
 
 
 def trash_komutu():
-    t = os.environ.get("TENET_TRASH")
+    t = os.environ.get("TENETBRAIN_TRASH")
     if t:
         return None if t == "yok" else t
     return shutil.which("trash") or ("/usr/bin/trash" if os.path.exists("/usr/bin/trash") else None)
@@ -1011,30 +1011,30 @@ def komut_yedekle(argv):
     y = yollar()
     kok = yedek_kok_bul()
     if not kok:
-        hata_ekle("yedekle: Drive yedek klasoru bulunamadi (TENET-YEDEKLERI)", arac="tenet",
+        hata_ekle("yedekle: Drive yedek klasoru bulunamadi (TENETBRAIN-YEDEKLERI)", arac="tenetbrain",
                   kaynak="yedekle")
         print("yedekle: Drive yedek klasoru yok; hata kuyruguna yazildi", file=sys.stderr)
         return 1
-    hedef_dir = os.path.join(kok, "tenet")
+    hedef_dir = os.path.join(kok, "tenetbrain")
     os.makedirs(hedef_dir, exist_ok=True)
-    hedef = os.path.join(hedef_dir, "tenet-%s.bundle" % simdi().strftime("%Y%m%d"))
+    hedef = os.path.join(hedef_dir, "tenetbrain-%s.bundle" % simdi().strftime("%Y%m%d"))
     gecici = hedef + ".yaziliyor"
     p = subprocess.run(["git", "-C", y["kok"], "bundle", "create", gecici, "--all"],
                        capture_output=True, text=True)
     if p.returncode != 0:
-        hata_ekle("yedekle: git bundle basarisiz: " + p.stderr.strip()[:200], arac="tenet", kaynak="yedekle")
+        hata_ekle("yedekle: git bundle basarisiz: " + p.stderr.strip()[:200], arac="tenetbrain", kaynak="yedekle")
         if os.path.exists(gecici) and not cope_at(gecici):
-            hata_ekle("yedekle: yarim bundle Cop'e atilamadi (trash yok ya da basarisiz)", arac="tenet",
+            hata_ekle("yedekle: yarim bundle Cop'e atilamadi (trash yok ya da basarisiz)", arac="tenetbrain",
                       kaynak="yedekle", kanit=gecici)
         print("yedekle: git bundle basarisiz", file=sys.stderr)
         return 1
     os.replace(gecici, hedef)
-    tum = sorted(glob.glob(os.path.join(hedef_dir, "tenet-*.bundle")))
+    tum = sorted(glob.glob(os.path.join(hedef_dir, "tenetbrain-*.bundle")))
     eskiler = tum[:-YEDEK_TUT]
     atilan = sum(1 for e in eskiler if cope_at(e))
     if atilan < len(eskiler):
         hata_ekle("yedekle: %d eski bundle Cop'e atilamadi (trash yok ya da basarisiz), birikiyor"
-                  % (len(eskiler) - atilan), arac="tenet", kaynak="yedekle", kanit=hedef_dir)
+                  % (len(eskiler) - atilan), arac="tenetbrain", kaynak="yedekle", kanit=hedef_dir)
     print("yedekle: %s (%d bayt); tutulan %d, cope %d" % (
         hedef, os.path.getsize(hedef), len(tum) - atilan, atilan))
     return 0
@@ -1075,7 +1075,7 @@ def _sureklilik_kos(fn, argv, kullanim):
 
 
 def komut_durum(argv):
-    kullanim = ("kullanim: tenet.py durum oku <proje> [--revizyon] [--arac X] | "
+    kullanim = ("kullanim: tenetbrain.py durum oku <proje> [--revizyon] [--arac X] | "
                 "durum yaz <proje> --revizyon N --dosya <yeni.md> [--arac X]")
 
     def is_(S, argv):
@@ -1091,7 +1091,7 @@ def komut_durum(argv):
             elif not os.path.exists(yol):
                 print("revizyon: 0 (DURUM.md yok: %s)" % yol)
             else:
-                arac = sec.get("--arac") or os.environ.get("TENET_ARAC") or "bilinmiyor"
+                arac = sec.get("--arac") or os.environ.get("TENETBRAIN_ARAC") or "bilinmiyor"
                 temiz, neden = cikis_suz_neden(oku(yol) or "", {"arac": arac})  # F6 tek kapi
                 if temiz:
                     print(temiz, end="" if temiz.endswith("\n") else "\n")
@@ -1121,7 +1121,7 @@ def komut_durum(argv):
 
 
 def komut_makbuz(argv):
-    kullanim = ('kullanim: tenet.py makbuz <proje> --arac X --ozet "<metin>" [--dosyalar a,b] '
+    kullanim = ('kullanim: tenetbrain.py makbuz <proje> --arac X --ozet "<metin>" [--dosyalar a,b] '
                 '[--kaynak ic|dis] [--gizlilik ozel|disari-yok|hassas] | makbuz son <proje> [--arac X]')
 
     def is_(S, argv):
@@ -1133,7 +1133,7 @@ def komut_makbuz(argv):
             if not yol:
                 print("makbuz yok")
                 return 0
-            arac = sec.get("--arac") or os.environ.get("TENET_ARAC") or "bilinmiyor"
+            arac = sec.get("--arac") or os.environ.get("TENETBRAIN_ARAC") or "bilinmiyor"
             temiz = S.makbuz_suz(metin, arac)  # F6 tek kapi
             if not temiz:
                 print("makbuz bu araca verilmez")
@@ -1154,7 +1154,7 @@ def komut_makbuz(argv):
 
 
 def komut_devral(argv):
-    kullanim = "kullanim: tenet.py devral <proje> [--haric <oturum>] [--arac claude|codex|agy|gemini]"
+    kullanim = "kullanim: tenetbrain.py devral <proje> [--haric <oturum>] [--arac claude|codex|agy|gemini]"
 
     def is_(S, argv):
         konum, sec = _secenekler(argv, ("--haric", "--arac"))
@@ -1166,7 +1166,7 @@ def komut_devral(argv):
         try:
             metin = S.devral_metni(proje, sec.get("--haric"), sec.get("--arac"))
         except Exception as e:
-            hata_ekle("devral basarisiz: %s" % type(e).__name__, arac="tenet", kaynak="devral", kanit=proje)
+            hata_ekle("devral basarisiz: %s" % type(e).__name__, arac="tenetbrain", kaynak="devral", kanit=proje)
             print("devral basarisiz: %s (hata kuyruguna yazildi)" % type(e).__name__, file=sys.stderr)
             return 1
         if metin:
@@ -1176,7 +1176,7 @@ def komut_devral(argv):
 
 
 def komut_ara(argv):
-    """`ara.py`'ye aktarir (F4): tenet.py ara "<sorgu>" [--oturum X] [--tavan N] | ara olc --gun N"""
+    """`ara.py`'ye aktarir (F4): tenetbrain.py ara "<sorgu>" [--oturum X] [--tavan N] | ara olc --gun N"""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import ara as _ara
     return _ara.main(argv)
@@ -1209,7 +1209,7 @@ KOMUTLAR = {
 
 def main(argv):
     if not argv or argv[0] not in KOMUTLAR:
-        print("kullanim: tenet.py <%s> ..." % "|".join(KOMUTLAR), file=sys.stderr)
+        print("kullanim: tenetbrain.py <%s> ..." % "|".join(KOMUTLAR), file=sys.stderr)
         return 2
     return KOMUTLAR[argv[0]](argv[1:])
 

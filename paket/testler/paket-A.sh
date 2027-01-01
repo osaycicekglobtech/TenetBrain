@@ -1,5 +1,5 @@
 #!/bin/bash
-# v2.7 kapsamli gerileme testi. Her satir: kimlik | beklenen | gerceklesen | sonuc  (Tenet paket A)
+# v2.7 kapsamli gerileme testi. Her satir: kimlik | beklenen | gerceklesen | sonuc  (TenetBrain paket A)
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 BETIK="${SC_BETIK:-$SP/../betikler}"

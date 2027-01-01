@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Tenet kural hatirlatma kancasi (Claude UserPromptSubmit, F4).
+"""TenetBrain kural hatirlatma kancasi (Claude UserPromptSubmit, F4).
 
 Girdi: stdin JSON (prompt, session_id, cwd). Kullanici istegini sorgu yapar,
 ara(sorgu, oturum=session_id, tavan=1200); sonuc varsa hookSpecificOutput.additionalContext olarak verir.
@@ -16,7 +16,7 @@ SORGU_SINIR = 2000   # cok uzun isteklerde yalniz basi sorgu olur (hiz)
 def main():
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        from tenet_ortak import cikis_suz, hukuk_mu
+        from tenetbrain_ortak import cikis_suz, hukuk_mu
         from ara import ara
     except Exception:
         return 0
@@ -38,7 +38,7 @@ def main():
         if not sonuc:
             return 0
         cikti = {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
-                                        "additionalContext": "Tenet kural hatırlatması:\n" + sonuc}}
+                                        "additionalContext": "TenetBrain kural hatırlatması:\n" + sonuc}}
         sys.stdout.write(json.dumps(cikti, ensure_ascii=False))
     except Exception:
         pass

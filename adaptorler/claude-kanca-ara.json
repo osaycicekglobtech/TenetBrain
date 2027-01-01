@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/bin/python3 $HOME/Tenet/araclar/kanca_ara.py",
+            "command": "/usr/bin/python3 $HOME/TenetBrain/araclar/kanca_ara.py",
             "timeout": 3
           }
         ]

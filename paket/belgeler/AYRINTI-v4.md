@@ -1,6 +1,6 @@
-# Tenet iş yürütme: ayrıntı (v4, 09.12.2026)
+# TenetBrain iş yürütme: ayrıntı (v4, 09.12.2026)
 
-Açılışta okunmaz; `TENET-IS.md`'deki "Ayrıntı nerede" tablosundan gerekince `grep` ile açılır. Çalışan kodun esası `betikler/` klasörüdür. Eski kartlar (v3.11): `git show v3.11:CEKIRDEK.md`, `git show v3.11:roller/TALIMAT.md`.
+Açılışta okunmaz; `TENETBRAIN-IS.md`'deki "Ayrıntı nerede" tablosundan gerekince `grep` ile açılır. Çalışan kodun esası `betikler/` klasörüdür. Eski kartlar (v3.11): `git show v3.11:CEKIRDEK.md`, `git show v3.11:roller/TALIMAT.md`.
 
 ## 1. Kurulum ve sözleşme dilimi (K-054)
 - Dilimli sözleşme: her seferinde yalnız sıradaki 3-5 modülün manifest tanımı, boş arayüz ve imzaları, kabul testleri hazırlanır. `SOZ-<DILIM>` kimliğiyle kapıdan, DENETİM UYGUN'dan ve `entegrasyon.sh`'tan geçer. Gizli testler depoya değil `KAPI_GIZLI_KOK` klasörüne yazılır. Sözleşme dilimi kapıya sürüm argümanı olmadan verilir: `./kapi.sh SOZ-<DILIM> <tam_SHA>` (üçüncü argüman HATA döner, tur saymaz).

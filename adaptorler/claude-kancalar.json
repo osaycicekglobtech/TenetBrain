@@ -1,5 +1,5 @@
 {
-  "_aciklama": "Tenet F3: ~/.claude/settings.json 'hooks' altina EKLENECEK parca (mevcut kancalar korunur). Canli kaydi TALIMAT yapar.",
+  "_aciklama": "TenetBrain F3: ~/.claude/settings.json 'hooks' altina EKLENECEK parca (mevcut kancalar korunur). Canli kaydi TALIMAT yapar.",
   "hooks": {
     "PreCompact": [
       {
@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/bin/python3 \"$HOME/Tenet/araclar/kanca_sureklilik.py\" claude",
+            "command": "/usr/bin/python3 \"$HOME/TenetBrain/araclar/kanca_sureklilik.py\" claude",
             "timeout": 10
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/bin/python3 \"$HOME/Tenet/araclar/kanca_sureklilik.py\" claude",
+            "command": "/usr/bin/python3 \"$HOME/TenetBrain/araclar/kanca_sureklilik.py\" claude",
             "timeout": 10
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/usr/bin/python3 \"$HOME/Tenet/araclar/kanca_sureklilik.py\" claude",
+            "command": "/usr/bin/python3 \"$HOME/TenetBrain/araclar/kanca_sureklilik.py\" claude",
             "timeout": 10
           }
         ]

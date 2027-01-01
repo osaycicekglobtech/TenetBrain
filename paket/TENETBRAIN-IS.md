@@ -1,5 +1,5 @@
-# Tenet çalışma kartı (v4, 09.12.2026)
-Ortak kurallar `~/Tenet/TENET.md`'de; bu kart yalnız iş yürütmedir ve TALİMAT'ın tek açılış dosyasıdır. Ayrıntı: `~/Tenet/paket/belgeler/AYRINTI-v4.md`.
+# TenetBrain çalışma kartı (v4, 09.12.2026)
+Ortak kurallar `~/TenetBrain/TENETBRAIN.md`'de; bu kart yalnız iş yürütmedir ve TALİMAT'ın tek açılış dosyasıdır. Ayrıntı: `~/TenetBrain/paket/belgeler/AYRINTI-v4.md`.
 
 ## Düzen: ağaç ve dal (yaprak yok)
 - TALİMAT = ağaç (sohbet, Opus 5.5 orta): kullanıcıyla tek konuşan. Plan, sözleşme, iş emri; dal ve denetim sohbetlerini açar; BÜTÜN entegrasyonları kendisi koşar. Kod yazmaz.
@@ -24,7 +24,7 @@ KIRMIZI ya da RET: dal bir kez daha; aynı sürümde ikincide ESCALATE, iş TAL�
 
 ## Bağlam ve sessizlik
 - TALİMAT ve dal 200 mesajda ya da bağlam %60'ta (hangisi önce) devir notu yazar, ardılını açar; ardıl kendini sabitler. 1-2 TALİMAT yedeği hazır durur.
-- Durum `.tenet/DURUM.md` (en çok 3.000 karakter) her dal kapanışında ve en geç 60 dk'da bir güncellenir.
+- Durum `.tenetbrain/DURUM.md` (en çok 3.000 karakter) her dal kapanışında ve en geç 60 dk'da bir güncellenir.
 - Sohbete yalnız bitiş, hata, karar: ≤5 satır. Betik çıktısı dosyaya, bağlama `tail -3`.
 - Alt ajan iş emri ≤1,5 KB, rapor ≤1 KB; ayrıntı makbuza.
 

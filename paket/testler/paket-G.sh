@@ -1,5 +1,5 @@
 #!/bin/bash
-# Paket G: ASCII disi (Turkce) yollar ve ana dal parametresi (KAPI_ANA_DAL)  (Tenet paket G)
+# Paket G: ASCII disi (Turkce) yollar ve ana dal parametresi (KAPI_ANA_DAL)  (TenetBrain paket G)
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 BETIK="${SC_BETIK:-$SP/../betikler}"

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Paket M: seviyeye gore kapi ve entegrasyon (required_commands_yaprak, K-069)  (Tenet paket M)
+# Paket M: seviyeye gore kapi ve entegrasyon (required_commands_yaprak, K-069)  (TenetBrain paket M)
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 BETIK="${SC_BETIK:-$SP/../betikler}"

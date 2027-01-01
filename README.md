@@ -1,4 +1,4 @@
-# Tenet
+# TenetBrain
 
 Birden çok yapay zekâ kodlama aracını (Claude Code, Codex, Antigravity, Gemini) aynı kurallarla, aynı iş kaydıyla ve ölçülü token harcamasıyla çalıştıran yerel bir düzen. Sunucu yok, bağımlılık yok: Python 3.9 standart kütüphanesi ve bash.
 
@@ -8,7 +8,7 @@ Birden çok yapay zekâ kodlama aracını (Claude Code, Codex, Antigravity, Gemi
 
 | Parça | İş |
 |---|---|
-| `TENET.md`, `kurallar/`, `bilgi/` | Kural kartı tek yerde durur; `tenet.py esitle` her aracın kendi dosyasına üretir |
+| `TENETBRAIN.md`, `kurallar/`, `bilgi/` | Kural kartı tek yerde durur; `tenetbrain.py esitle` her aracın kendi dosyasına üretir |
 | `araclar/kanca_ara.py`, `ara.py` | Soruya uyan kuralı açılışta değil, gerektiğinde getirir |
 | `araclar/sureklilik.py` | Oturum bitince makbuz yazar; başka araçta `devral` ile iş sürer |
 | `araclar/sayac.py` | Token kullanımını proje ve role göre ölçer, bütçe uyarısı verir |
@@ -19,40 +19,40 @@ Birden çok yapay zekâ kodlama aracını (Claude Code, Codex, Antigravity, Gemi
 
 ## Kurulum
 
-Depoyu `~/Tenet` olarak klonlayın; yollar buna göre yazılıdır (`TENET_KOK` ile değişir).
+Depoyu `~/TenetBrain` olarak klonlayın; yollar buna göre yazılıdır (`TENETBRAIN_KOK` ile değişir).
 
 ```bash
-/usr/bin/python3 ~/Tenet/araclar/tenet.py esitle --kuru
+/usr/bin/python3 ~/TenetBrain/araclar/tenetbrain.py esitle --kuru
 ```
 
 ```bash
-/usr/bin/python3 ~/Tenet/araclar/tenet.py esitle
+/usr/bin/python3 ~/TenetBrain/araclar/tenetbrain.py esitle
 ```
 
 `esitle`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` ve `~/.gemini/config/GEMINI.md` dosyalarına yazar. Önce mevcut dosyalarınızı yedekleyin ve kuru koşunun çıktısını okuyun.
 
 Kancalar ayrı ve isteğe bağlıdır:
 
-1. `tenet.py kanca kur`, `kancalar/` içindekileri `~/.claude/hooks/` altına kopyalar; `settings.json` dosyanıza dokunmaz.
+1. `tenetbrain.py kanca kur`, `kancalar/` içindekileri `~/.claude/hooks/` altına kopyalar; `settings.json` dosyanıza dokunmaz.
 2. `adaptorler/claude-kanca*.json` içindeki parçaları `~/.claude/settings.json` dosyasına elle ekleyin.
 
 Projeye kurulum (`--uygula` olmadan yalnız planı gösterir):
 
 ```bash
-~/Tenet/paket/kur.sh <proje_koku>
+~/TenetBrain/paket/kur.sh <proje_koku>
 ```
 
 ## Ayarlar
 
 | Değişken | Varsayılan | Ne |
 |---|---|---|
-| `TENET_KOK` | `~/Tenet` | Veri ve kural kökü |
-| `TENET_PROJELER` | `~/Projects` | Kancanın proje saydığı klasör |
-| `TENET_HUKUK_KOK` | örnek yol | Hiçbir araca açılmayacak özel arşiv |
-| `TENET_GITHUB_ORG` | `ornek-hesap` | `kur.sh --github` için hesap; kendinizinkini verin |
-| `TENET_YEDEK_KOK` | bulut klasöründe `TENET-YEDEKLERI` | `tenet.py yedekle` hedefi |
+| `TENETBRAIN_KOK` | `~/TenetBrain` | Veri ve kural kökü |
+| `TENETBRAIN_PROJELER` | `~/Projects` | Kancanın proje saydığı klasör |
+| `TENETBRAIN_HUKUK_KOK` | örnek yol | Hiçbir araca açılmayacak özel arşiv |
+| `TENETBRAIN_GITHUB_ORG` | `ornek-hesap` | `kur.sh --github` için hesap; kendinizinkini verin |
+| `TENETBRAIN_YEDEK_KOK` | bulut klasöründe `TENETBRAIN-YEDEKLERI` | `tenetbrain.py yedekle` hedefi |
 
-Özel arşiv süzgeci hukuk bürosu kullanımından gelir: hukuk içerikli metin kayda, panele ve makbuza girmez. Başka bir alan için `araclar/tenet_ortak.py` içindeki `HUKUK_DESENLERI` ve `HUKUK_ICERIK_DESENLERI` listelerini değiştirin.
+Özel arşiv süzgeci hukuk bürosu kullanımından gelir: hukuk içerikli metin kayda, panele ve makbuza girmez. Başka bir alan için `araclar/tenetbrain_ortak.py` içindeki `HUKUK_DESENLERI` ve `HUKUK_ICERIK_DESENLERI` listelerini değiştirin.
 
 ## Sınamalar
 
@@ -76,4 +76,4 @@ Bazı işlevlerin fikri AvenoxBeyin projesinden geldi; buradaki karşılıkları
 
 ## Lisans
 
-Copyright 2026-2027 Tenet katkıcıları. [Apache License 2.0](LICENSE) ile yayımlanır.
+Copyright 2026-2027 TenetBrain katkıcıları. [Apache License 2.0](LICENSE) ile yayımlanır.

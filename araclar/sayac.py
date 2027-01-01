@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Tenet token sayaci (F5, T9 ve E6). Mesaj metni hicbir yere yazilmaz; yalniz sayilar.
+"""TenetBrain token sayaci (F5, T9 ve E6). Mesaj metni hicbir yere yazilmaz; yalniz sayilar.
 
 Kullanim:
   sayac.py gun [--tarih YYYY-AA-GG] [--kuru] [--sessiz]   tek satir ozet + yedekler/sayac/<YYYYAAGG>.json
@@ -14,7 +14,7 @@ Kullanim:
 Birim (maliyet esdegeri girdi tokeni): girdi + 1,25 x yazma_5dk + 2 x yazma_1sa + 0,1 x okuma + 5 x cikti.
 Butce ve karsilastirma bu birimle yapilir. Hukuk izli proje adiyla degil "hukuk" toplami olarak gorunur.
 Kaynaklar: ~/.claude/projects/**/*.jsonl (alt ajanlar dahil), oturum basligi claude-code-sessions/*/*/local_*.json,
-Codex ~/.codex/sessions (token_count olaylari). Yollar TENET_* ortam degiskenleriyle degisir (sinama icin).
+Codex ~/.codex/sessions (token_count olaylari). Yollar TENETBRAIN_* ortam degiskenleriyle degisir (sinama icin).
 Yalniz standart kutuphane, /usr/bin/python3 3.9.
 """
 import calendar
@@ -29,16 +29,16 @@ import time
 
 BURADA = os.path.dirname(os.path.abspath(__file__))
 try:
-    # ~/.claude/hooks altinda da 'tenet_ortak' adli baska bir modul var; kancadan ice aktarilinca
-    # yanlisinin gelmemesi icin araclar/tenet_ortak.py yoldan, ayri adla yuklenir.
+    # ~/.claude/hooks altinda da 'tenetbrain_ortak' adli baska bir modul var; kancadan ice aktarilinca
+    # yanlisinin gelmemesi icin araclar/tenetbrain_ortak.py yoldan, ayri adla yuklenir.
     import importlib.util as _iu
-    _spec = _iu.spec_from_file_location("tenet_ortak_araclar", os.path.join(BURADA, "tenet_ortak.py"))
+    _spec = _iu.spec_from_file_location("tenetbrain_ortak_araclar", os.path.join(BURADA, "tenetbrain_ortak.py"))
     _ortak = _iu.module_from_spec(_spec)
     _spec.loader.exec_module(_ortak)
     hukuk_mu, katla, baglam_tavani = _ortak.hukuk_mu, _ortak.katla, _ortak.baglam_tavani
 except Exception:
     sys.path.insert(0, BURADA)
-    from tenet_ortak import baglam_tavani, hukuk_mu, katla  # noqa: E402
+    from tenetbrain_ortak import baglam_tavani, hukuk_mu, katla  # noqa: E402
 
 ALANLAR = ("girdi", "cikti", "yazma_5dk", "yazma_1sa", "okuma", "istek", "hata")
 ONBELLEK_TAZE_SN = 600          # kanca en cok 10 dk eski onbellegi kullanir
@@ -51,14 +51,14 @@ VARSAYILAN_ESIK = {"bosluk_sn": BOSLUK_SN, "uyanma_yazma": UYANMA_YAZMA, "tavan_
 # ---------------------------------------------------------------- yollar
 def yollar():
     ev = os.path.expanduser
-    kok = os.environ.get("TENET_KOK") or ev("~/Tenet")
+    kok = os.environ.get("TENETBRAIN_KOK") or ev("~/TenetBrain")
     return {
         "kok": kok,
         "onbellek": os.path.join(kok, "yedekler", "sayac"),
         "ayar": os.path.join(kok, "bilgi", "ayar.json"),
-        "projeler": os.environ.get("TENET_CLAUDE_PROJELER") or ev("~/.claude/projects"),
-        "oturumlar": os.environ.get("TENET_OTURUM_DIR") or os.environ.get("TENET_OTURUMLAR") or ev("~/Library/Application Support/Claude/claude-code-sessions"),
-        "codex": os.path.join(os.environ.get("TENET_CODEX_DIR") or ev("~/.codex"), "sessions"),
+        "projeler": os.environ.get("TENETBRAIN_CLAUDE_PROJELER") or ev("~/.claude/projects"),
+        "oturumlar": os.environ.get("TENETBRAIN_OTURUM_DIR") or os.environ.get("TENETBRAIN_OTURUMLAR") or ev("~/Library/Application Support/Claude/claude-code-sessions"),
+        "codex": os.path.join(os.environ.get("TENETBRAIN_CODEX_DIR") or ev("~/.codex"), "sessions"),
     }
 
 
@@ -195,7 +195,7 @@ def kayit_dosyalari(bas):
 
 
 def tavan_bul(toplam_baglam, ayar):
-    """Tek tavan islevi tenet_ortak.baglam_tavani (F3 kancasi da onu kullanir)."""
+    """Tek tavan islevi tenetbrain_ortak.baglam_tavani (F3 kancasi da onu kullanir)."""
     return baglam_tavani(toplam_baglam, ayar)
 
 
@@ -511,9 +511,9 @@ def butce_denetle(cwd, baslik=None, oturum=None, simdi=None):
         return None
     if kip == "ret":
         ileti = ("token bütçesi aşıldı: %s. Yeni Opus sohbeti ve alt ajan açılmaz; TALİMAT'a raporla "
-                 "(kullanıcı onayıyla ~/Tenet/bilgi/ayar.json içinde %s artırılır)." % (olcu, anahtar))
+                 "(kullanıcı onayıyla ~/TenetBrain/bilgi/ayar.json içinde %s artırılır)." % (olcu, anahtar))
     else:
-        ileti = ("Tenet bütçe uyarısı: token bütçesi aşıldı: %s. İş sürüyor (uyarı kipi, ret yok); "
+        ileti = ("TenetBrain bütçe uyarısı: token bütçesi aşıldı: %s. İş sürüyor (uyarı kipi, ret yok); "
                  "aşımı TALİMAT'a raporla." % olcu)
     return {"kip": kip, "ileti": ileti}
 
@@ -529,7 +529,7 @@ def binlik(n):
 
 # ---------------------------------------------------------------- anomali kuyrugu
 def kuyruga(anomaliler, tarih):
-    """Ayni oturum ve tur icin gunde bir kez tenet.py hata kuyruguna (kaynak=sayac)."""
+    """Ayni oturum ve tur icin gunde bir kez tenetbrain.py hata kuyruguna (kaynak=sayac)."""
     if not anomaliler:
         return 0
     iz_yol = os.path.join(yollar()["onbellek"], "anomali-iz.json")
@@ -542,8 +542,8 @@ def kuyruga(anomaliler, tarih):
     try:
         if BURADA not in sys.path:
             sys.path.insert(0, BURADA)
-        import tenet
-        ekle_fn = tenet.hata_ekle
+        import tenetbrain
+        ekle_fn = tenetbrain.hata_ekle
     except Exception:
         return 0
     yazilan = 0

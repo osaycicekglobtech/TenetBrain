@@ -1,5 +1,5 @@
 #!/bin/bash
-# v2.8 yeni ozellik testleri (K-054 bagimlilik/test dosyasi, K-057 zorunlu komut, K-058 kilit altinda onay)  (Tenet paket B)
+# v2.8 yeni ozellik testleri (K-054 bagimlilik/test dosyasi, K-057 zorunlu komut, K-058 kilit altinda onay)  (TenetBrain paket B)
 set -u
 SP="$(cd "$(dirname "$0")" && pwd)"
 BETIK="${SC_BETIK:-$SP/../betikler}"

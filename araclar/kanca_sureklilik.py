@@ -1,17 +1,17 @@
 #!/usr/bin/python3
-"""Tenet sureklilik kancasi (F3; E2, E3, E4). Modelsiz.
+"""TenetBrain sureklilik kancasi (F3; E2, E3, E4). Modelsiz.
 
 Kullanim (kanca tanimindan): /usr/bin/python3 kanca_sureklilik.py claude|codex|agy
 Girdi: stdin JSON. Olay adi hook_event_name (Claude, Codex) ya da hookEventName (agy).
-  PreCompact (E2), Stop (E3): calisilan klasorde ya da 6 ust klasorunde .tenet/ varsa son kullanici
+  PreCompact (E2), Stop (E3): calisilan klasorde ya da 6 ust klasorunde .tenetbrain/ varsa son kullanici
     isteginden ve git status'tan kisa makbuz taslagi yazar. Stop icin oturum basina 10 dk'da en cok 1.
   UserPromptSubmit (E4): oturum basina mesaj sayaci (yedekler/sayac/oturum/<oturum>.json); 180'de, 200'de
     ve sonra her 20 mesajda, ayrica kayittaki son baglam boyu (girdi + onbellek, cikti haric) tavanin
-    %60'ini gecince additionalContext ile devir uyarisi. Tavan tek kaynaktan: tenet_ortak.baglam_tavani
+    %60'ini gecince additionalContext ile devir uyarisi. Tavan tek kaynaktan: tenetbrain_ortak.baglam_tavani
     (kayittaki message.model penceresi; bilinmiyorsa bilgi/ayar.json `tutum.baglam_tavani`; o da yoksa 1M).
   Makbuz taslaginda son istek hukuk icerigi tasiyorsa "(istek gizlendi)" yazilir.
 Hicbir kosulda hata ile cikmaz (beklenmeyen hata gunde bir kez hata kuyruguna); hukuk yolunda sessizdir; agy icin cikti her zaman gecerli JSON'dur.
-Sinama icin ortam: TENET_KOK, TENET_EV (HOME degistirilmez).
+Sinama icin ortam: TENETBRAIN_KOK, TENETBRAIN_EV (HOME degistirilmez).
 """
 import json
 import os
@@ -31,19 +31,19 @@ def bos_cikti(arac, olay):
     return ""
 
 
-def tenet_kok():
-    return os.environ.get("TENET_KOK") or os.path.expanduser("~/Tenet")
+def tenetbrain_kok():
+    return os.environ.get("TENETBRAIN_KOK") or os.path.expanduser("~/TenetBrain")
 
 
 def proje_bul(cwd, hukuk_mu):
     if not cwd or hukuk_mu(cwd):
         return None
-    ev = os.path.realpath(os.environ.get("TENET_EV") or os.path.expanduser("~"))
+    ev = os.path.realpath(os.environ.get("TENETBRAIN_EV") or os.path.expanduser("~"))
     d = os.path.realpath(cwd)
     for _ in range(UST_ADIM + 1):
         if hukuk_mu(d):
             return None
-        if os.path.isdir(os.path.join(d, ".tenet")):
+        if os.path.isdir(os.path.join(d, ".tenetbrain")):
             return d
         ust = os.path.dirname(d)
         if ust == d or d == ev:
@@ -57,7 +57,7 @@ def sayac_yolu(oturum):
     """yedekler/sayac/oturum/<oturum>.json (F5'in gunluk dosyalari yedekler/sayac/ kokunde).
     Eski yer yedekler/sayac/<oturum>.json varsa bir kez yeni yere tasinir."""
     guvenli = "".join(c for c in str(oturum) if c.isalnum() or c in "-_")[:80] or "bilinmiyor"
-    sayac = os.path.join(tenet_kok(), "yedekler", "sayac")
+    sayac = os.path.join(tenetbrain_kok(), "yedekler", "sayac")
     yeni = os.path.join(sayac, "oturum", guvenli + ".json")
     eski = os.path.join(sayac, guvenli + ".json")
     if not os.path.exists(yeni) and os.path.isfile(eski):
@@ -93,7 +93,7 @@ def sayac_guncelle(oturum, fn):
 
 def ayar_oku():
     try:
-        with open(os.path.join(tenet_kok(), "bilgi", "ayar.json"), encoding="utf-8") as f:
+        with open(os.path.join(tenetbrain_kok(), "bilgi", "ayar.json"), encoding="utf-8") as f:
             v = json.load(f)
             return v if isinstance(v, dict) else {}
     except Exception:
@@ -117,7 +117,7 @@ def son_kullanim_model(S, kayit, arac):
         msj = d.get("message") or {}
         u = msj.get("usage")
         if isinstance(u, dict):
-            from tenet_ortak import baglam_kullanimi
+            from tenetbrain_ortak import baglam_kullanimi
             return baglam_kullanimi(u), msj.get("model")
     return None, None
 
@@ -149,11 +149,11 @@ def son_istek(S, kayit, arac):
 
 
 def git_stat(proje):
-    """(en cok 5 dosya, ozet). Izlenmeyen ve commit'e hazirlanmis dosyalar dahil; Tenet'in makbuzlari haric."""
+    """(en cok 5 dosya, ozet). Izlenmeyen ve commit'e hazirlanmis dosyalar dahil; TenetBrain'in makbuzlari haric."""
     import subprocess
     try:
         p = subprocess.run(["git", "--no-optional-locks", "-C", proje, "status", "--porcelain", "-z",
-                            "--", ":(top)", ":(exclude).tenet/makbuz"],
+                            "--", ":(top)", ":(exclude).tenetbrain/makbuz"],
                            capture_output=True, text=True, errors="replace", timeout=3)
     except Exception:
         return [], ""
@@ -188,19 +188,19 @@ def hata_bildir(arac, olay, hata):
             ad = os.path.basename(tb.tb_frame.f_code.co_filename)
             if os.path.dirname(os.path.abspath(tb.tb_frame.f_code.co_filename)) == \
                     os.path.dirname(os.path.abspath(__file__)):
-                yer = "%s:%d" % (ad, tb.tb_lineno)  # Tenet icindeki en derin satir
+                yer = "%s:%d" % (ad, tb.tb_lineno)  # TenetBrain icindeki en derin satir
             tb = tb.tb_next
         tur = type(hata).__name__
         bilinen = olay if olay in ("Stop", "PreCompact", "UserPromptSubmit") else "olay"
-        d = os.path.join(tenet_kok(), "yedekler", "kanca-hata")
+        d = os.path.join(tenetbrain_kok(), "yedekler", "kanca-hata")
         os.makedirs(d, exist_ok=True)
         isaret = "%s-%s-%s" % (time.strftime("%Y%m%d"), tur, yer.replace(":", "-"))
         try:
             os.close(os.open(os.path.join(d, isaret), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644))
         except FileExistsError:
             return
-        import tenet
-        tenet.hata_ekle("kanca_sureklilik %s: %s (%s)" % (bilinen, tur, yer), arac, "kanca")
+        import tenetbrain
+        tenetbrain.hata_ekle("kanca_sureklilik %s: %s (%s)" % (bilinen, tur, yer), arac, "kanca")
     except Exception:
         pass
 
@@ -218,7 +218,7 @@ def makbuz_taslagi(S, arac, olay, oturum, proje, kayit, istek):
         if not sayac_guncelle(oturum, izin):
             return
     istek = istek or son_istek(S, kayit, arac)
-    from tenet_ortak import hukuk_icerik_mu
+    from tenetbrain_ortak import hukuk_icerik_mu
     if hukuk_icerik_mu(istek):
         istek = "(istek gizlendi)"
     dosyalar, ozet_git = git_stat(proje)
@@ -235,7 +235,7 @@ def makbuz_taslagi(S, arac, olay, oturum, proje, kayit, istek):
 def mesaj_sayaci(S, arac, oturum, kayit):
     if not oturum:
         return None
-    from tenet_ortak import baglam_tavani
+    from tenetbrain_ortak import baglam_tavani
     kullanim, model = son_kullanim_model(S, kayit, arac)
     tavan = baglam_tavani(kullanim, ayar_oku(), model)  # F6 k3: pencere kayittaki modelden
 
@@ -267,8 +267,8 @@ def mesaj_sayaci(S, arac, oturum, kayit):
     uyarilar = sayac_guncelle(oturum, say)
     if not uyarilar:
         return None
-    return ("Tenet devir uyarisi: " + "; ".join(uyarilar) + ". Devir yaz: DURUM.md guncelle "
-            "(tenet.py durum yaz), makbuz birak, ardilini ac; dolu oturuma yeni is yukleme.")
+    return ("TenetBrain devir uyarisi: " + "; ".join(uyarilar) + ". Devir yaz: DURUM.md guncelle "
+            "(tenetbrain.py durum yaz), makbuz birak, ardilini ac; dolu oturuma yeni is yukleme.")
 
 
 def main():
@@ -285,7 +285,7 @@ def main():
         olay = str(veri.get("hook_event_name") or veri.get("hookEventName") or
                    (sys.argv[2] if len(sys.argv) > 2 else ""))
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        from tenet_ortak import hukuk_mu
+        from tenetbrain_ortak import hukuk_mu
         cwd = veri.get("cwd") or ""
         if not cwd:
             wp = veri.get("workspacePaths") or []
@@ -304,7 +304,7 @@ def main():
         elif olay == "UserPromptSubmit" and arac != "agy":
             uyari = mesaj_sayaci(S, arac, oturum, kayit)
             if uyari:
-                from tenet_ortak import cikis_suz
+                from tenetbrain_ortak import cikis_suz
                 uyari = cikis_suz(uyari, {"arac": arac, "hukuk": "iz"})  # F6 tek kapi
             if uyari:
                 sys.stdout.write(json.dumps({"hookSpecificOutput": {

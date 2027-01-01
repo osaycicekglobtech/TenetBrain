@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """F4 arama sinamalari: araclar/ara.py ve araclar/kanca_ara.py.
-Calistir: /usr/bin/python3 ~/Tenet/testler/ara/test_ara.py
-Sahte Tenet koku ve sahte Claude kayitlari gecici klasorde kurulur (TENET_KOK, TENET_CLAUDE_KAYIT); HOME degismez.
+Calistir: /usr/bin/python3 ~/TenetBrain/testler/ara/test_ara.py
+Sahte TenetBrain koku ve sahte Claude kayitlari gecici klasorde kurulur (TENETBRAIN_KOK, TENETBRAIN_CLAUDE_KAYIT); HOME degismez.
 Cikti: her dusen sinama icin "DUSTU <ad>: ..." satiri, sonda "SONUC gecen / hepsi"."""
 import json
 import os
@@ -16,16 +16,16 @@ ARAC = os.path.realpath(ARAC)
 sys.path.insert(0, ARAC)
 import ara as A  # noqa: E402
 
-gecici = tempfile.mkdtemp(prefix="tenet-ara-")
-KOK = os.path.join(gecici, "Tenet")
+gecici = tempfile.mkdtemp(prefix="tenetbrain-ara-")
+KOK = os.path.join(gecici, "TenetBrain")
 KAYIT = os.path.join(gecici, "projects")
 os.makedirs(os.path.join(KOK, "kurallar"))
 os.makedirs(os.path.join(KOK, "bilgi"))
 os.makedirs(KAYIT)
-os.environ["TENET_KOK"] = KOK
-os.environ["TENET_CLAUDE_KAYIT"] = KAYIT
+os.environ["TENETBRAIN_KOK"] = KOK
+os.environ["TENETBRAIN_CLAUDE_KAYIT"] = KAYIT
 
-GENEL = """# Tenet genel kurallar
+GENEL = """# TenetBrain genel kurallar
 > Aciklama notu: kural degil.
 
 ## Davranis
@@ -69,7 +69,7 @@ yaz("genel.md", GENEL)
 yaz("gizli.md", GIZLI)
 yaz("eski.md", ESKI)
 yaz("kanitlar.md", "- 09.12 · simülatör iznini · kanıt oturum x\n")
-yaz("ortam.md", "# Bilgi\n- Sunucu adı tenet-sunucu; yedekler gece alınır.\n", "bilgi")
+yaz("ortam.md", "# Bilgi\n- Sunucu adı tenetbrain-sunucu; yedekler gece alınır.\n", "bilgi")
 
 hata = 0
 toplam = 0
@@ -191,7 +191,7 @@ def main():
         v = json.loads(p.stdout)
         ek = v["hookSpecificOutput"]["additionalContext"]
         ok = v["hookSpecificOutput"]["hookEventName"] == "UserPromptSubmit" and \
-            ek.startswith("Tenet kural hatırlatması:\n[kaynak:") and len(ek) <= 1200 + 40
+            ek.startswith("TenetBrain kural hatırlatması:\n[kaynak:") and len(ek) <= 1200 + 40
     except Exception as e:
         ok, ek = False, str(e)
     sina("kanca-json", ok and p.returncode == 0, p.stdout[:120])
@@ -203,7 +203,7 @@ def main():
     sina("kanca-hukuk-cwd", p.stdout == "" and p.returncode == 0, p.stdout[:80])
     p, _ = kanca("bozuk {json")
     sina("kanca-bozuk", p.stdout == "" and p.returncode == 0, p.stderr[-120:])
-    p, _ = kanca(json.dumps({"prompt": "simülatör aç", "session_id": "k3"}), {"TENET_KOK": "/yok/olan/kok"})
+    p, _ = kanca(json.dumps({"prompt": "simülatör aç", "session_id": "k3"}), {"TENETBRAIN_KOK": "/yok/olan/kok"})
     sina("kanca-kok-yok", p.returncode == 0 and p.stdout == "", p.stderr[-120:])
 
     # 11. olc: sahte kayitla sayim
@@ -227,7 +227,7 @@ def main():
     def iso(z):
         return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(z)) + ".123Z"
 
-    def asistan(z, metin, cwd="/Users/x/Tenet"):
+    def asistan(z, metin, cwd="/Users/x/TenetBrain"):
         return {"type": "assistant", "cwd": cwd, "timestamp": iso(z),
                 "message": {"role": "assistant", "content": [{"type": "text", "text": metin}]}}
 
@@ -239,12 +239,12 @@ def main():
     girdi("o-h", "kurallar/genel.md#5", "devir notu", simdi - 3600)    # hukuk oturumu: sayilmaz
     girdi("o-e", "kurallar/genel.md#2", "Push öncesi", simdi - 10 * 86400)  # pencere disi
     girdi("o-y", "kurallar/genel.md#2", "Push öncesi", simdi - 3600)   # kaydi yok: sayilmaz
-    kayit("-Users-x-Tenet", "o-a", [
+    kayit("-Users-x-TenetBrain", "o-a", [
         asistan(simdi - 4000, "eski mesaj: kurallar/genel.md#1"),
         asistan(simdi - 3000, "Simdi agir isi tam suit paketleme xcodebuild sirasi ile SIMDI satiriyla bekliyorum"),
         asistan(simdi - 2000, "kurala gore kurallar/genel.md#1 uyarinca izni istiyorum")])
-    kayit("-Users-x-Tenet", "o-b", [asistan(simdi - 3000, "push yaptim")])
-    kayit("-Users-x-Tenet", "o-c", [asistan(simdi - 4000, "devir notu yazar ardilini acar ve surer"),
+    kayit("-Users-x-TenetBrain", "o-b", [asistan(simdi - 3000, "push yaptim")])
+    kayit("-Users-x-TenetBrain", "o-c", [asistan(simdi - 4000, "devir notu yazar ardilini acar ve surer"),
                                     asistan(simdi - 3000, "tamam")])
     kayit("-Users-x-hukuk", "o-h", [asistan(simdi - 3000, "devir notu", cwd="/Volumes/ORNEK-DISK/ORNEK-HUKUK")])
     n, m, satir = A.olc(7)

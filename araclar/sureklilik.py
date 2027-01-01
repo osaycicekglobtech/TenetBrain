@@ -1,11 +1,11 @@
 #!/usr/bin/python3
-"""Tenet sureklilik (F3): revizyonlu DURUM.md, makbuz, devral ve kayit okuyuculari.
+"""TenetBrain sureklilik (F3): revizyonlu DURUM.md, makbuz, devral ve kayit okuyuculari.
 
-tenet.py (durum, makbuz, devral komutlari) ve kanca_sureklilik.py bunu ice aktarir.
-Hukuk ve sir suzgeci tenet_ortak'tan; Codex ve agy kayit ayristiricilari dreaming_on_ozet'ten.
+tenetbrain.py (durum, makbuz, devral komutlari) ve kanca_sureklilik.py bunu ice aktarir.
+Hukuk ve sir suzgeci tenetbrain_ortak'tan; Codex ve agy kayit ayristiricilari dreaming_on_ozet'ten.
 Yalniz standart kutuphane, /usr/bin/python3 3.9.
-Sinama icin ortam: TENET_KOK, TENET_CLAUDE_PROJELER, TENET_CODEX_OTURUM, TENET_AGY_BEYIN,
-TENET_AGY_GECMIS, TENET_EV (ev dizini siniri; HOME degistirilmez).
+Sinama icin ortam: TENETBRAIN_KOK, TENETBRAIN_CLAUDE_PROJELER, TENETBRAIN_CODEX_OTURUM, TENETBRAIN_AGY_BEYIN,
+TENETBRAIN_AGY_GECMIS, TENETBRAIN_EV (ev dizini siniri; HOME degistirilmez).
 """
 import contextlib
 import datetime
@@ -15,8 +15,8 @@ import re
 import subprocess
 import time
 
-import tenet as T
-from tenet_ortak import (belge_hukuk_izi, cikis_suz, cikis_suz_neden, dis_veri_sar,  # noqa: F401
+import tenetbrain as T
+from tenetbrain_ortak import (belge_hukuk_izi, cikis_suz, cikis_suz_neden, dis_veri_sar,  # noqa: F401
                          gizlilik_etiketi, hukuk_icerik_mu, hukuk_mu, maskele)
 
 TAVAN_DURUM = 3000
@@ -44,22 +44,22 @@ def proje_coz(proje):
         raise Red("proje yolu gerekli", 2)
     yol = os.path.realpath(os.path.expanduser(proje))
     if hukuk_mu(proje, yol):
-        raise Red("reddedildi: hukuk yolu Tenet'e girmez", 3)
+        raise Red("reddedildi: hukuk yolu TenetBrain'e girmez", 3)
     if not os.path.isdir(yol):
         raise Red("proje klasoru yok: " + yol, 2)
     return yol
 
 
-def tenet_dizini(proje):
-    return os.path.join(proje, ".tenet")
+def tenetbrain_dizini(proje):
+    return os.path.join(proje, ".tenetbrain")
 
 
 @contextlib.contextmanager
 def kilit(proje):
-    """<proje>/.tenet/.kilit dosyasinda fcntl.flock. Sahibi olen surecin kilidi kendiliginden
+    """<proje>/.tenetbrain/.kilit dosyasinda fcntl.flock. Sahibi olen surecin kilidi kendiliginden
     birakilir; bayat kilit ve bayat kilidi silme yarisi yoktur. 3 sn icinde alinamazsa Red(4)."""
     import fcntl
-    d = tenet_dizini(proje)
+    d = tenetbrain_dizini(proje)
     os.makedirs(d, exist_ok=True)
     k = os.path.join(d, ".durum.kilit")  # eski surumun .kilit dizinine carpmasin
     fd = os.open(k, os.O_RDWR | os.O_CREAT, 0o644)
@@ -80,9 +80,9 @@ def kilit(proje):
 
 # ---------------------------------------------------------------- DURUM.md (E13)
 def on_bilgi_ayir(metin):
-    """'---' ile sarili on bilgiyi ayirir: tek ayristirici tenet_ortak.on_bilgi (BOM, CRLF, bas bosluk).
+    """'---' ile sarili on bilgiyi ayirir: tek ayristirici tenetbrain_ortak.on_bilgi (BOM, CRLF, bas bosluk).
     Donus: (sozluk, govde)."""
-    from tenet_ortak import on_bilgi
+    from tenetbrain_ortak import on_bilgi
     return on_bilgi(metin or "")
 
 
@@ -95,7 +95,7 @@ def revizyon_sayi(meta):
 
 def durum_oku(proje):
     """Donus: (revizyon, meta, govde, yol). Dosya yoksa revizyon 0, govde ''."""
-    yol = os.path.join(tenet_dizini(proje), "DURUM.md")
+    yol = os.path.join(tenetbrain_dizini(proje), "DURUM.md")
     metin = T.oku(yol)
     if metin is None:
         return 0, {}, "", yol
@@ -113,7 +113,7 @@ def durum_yaz(proje, beklenen, govde, arac):
     _, neden = cikis_suz_neden(govde, {"hedef": "dosya"})  # F6 tek kapi: sir + hukuk izi ve icerigi
     if iz or neden == "hukuk":
         raise Red("reddedildi: hukuk izi ya da hukuk icerigi DURUM.md'ye girmez (%s)" % (iz or "icerik"), 3)
-    arac = arac or os.environ.get("TENET_ARAC") or "bilinmiyor"
+    arac = arac or os.environ.get("TENETBRAIN_ARAC") or "bilinmiyor"
     if not ARAC_DESENI.match(arac):
         raise Red("gecersiz arac adi: " + arac, 2)
     with kilit(proje):
@@ -132,11 +132,11 @@ def durum_yaz(proje, beklenen, govde, arac):
 
 # ---------------------------------------------------------------- makbuz
 def makbuz_dizini(proje):
-    return os.path.join(tenet_dizini(proje), "makbuz")
+    return os.path.join(tenetbrain_dizini(proje), "makbuz")
 
 
 def makbuz_yaz(proje, arac, ozet, dosyalar=None, kaynak=None, gizlilik=None):
-    """<proje>/.tenet/makbuz/YYYYAAGG-SSDDSS-<arac>.md, en cok 600 karakter. Donus: yol.
+    """<proje>/.tenetbrain/makbuz/YYYYAAGG-SSDDSS-<arac>.md, en cok 600 karakter. Donus: yol.
     kaynak='dis': ozet dis kaynakli (web, belge, arac ciktisi); okunurken dis veri diye sarilir (E10).
     gizlilik: ozel | disari-yok | hassas (F6)."""
     if kaynak not in (None, "", "ic", "dis"):
@@ -244,7 +244,7 @@ GURULTU_ON = re.compile(r"^\s*(?:<command-|<local-command|Caveat:|\[Request inte
 
 
 def claude_projeler_dizini():
-    return os.environ.get("TENET_CLAUDE_PROJELER") or os.path.expanduser("~/.claude/projects")
+    return os.environ.get("TENETBRAIN_CLAUDE_PROJELER") or os.path.expanduser("~/.claude/projects")
 
 
 def claude_kodla(yol):
@@ -550,9 +550,9 @@ def _kisa(metin, n):
     return kirp(metin, n)
 
 
-def tenet_projesi_mi(proje):
+def tenetbrain_projesi_mi(proje):
     """F6 O2: devral yalniz projeler.tsv'deki projelerde (ya da altlarinda) calisir;
-    liste bossa yalniz .tenet/ klasoru olan projede."""
+    liste bossa yalniz .tenetbrain/ klasoru olan projede."""
     y = T.yollar()
     kayitli = []
     for satir in T.projeler_oku(y):
@@ -563,25 +563,25 @@ def tenet_projesi_mi(proje):
     kayitli = [k for k in kayitli if k]
     if kayitli:
         return any(_altinda(proje, k) for k in kayitli)
-    return os.path.isdir(tenet_dizini(proje))
+    return os.path.isdir(tenetbrain_dizini(proje))
 
 
 def devral_metni(proje, haric=None, arac=None):
-    """Devir metni (en cok 2.500 karakter). Hukuk yolunda ve Tenet projesi olmayan klasorde ''.
+    """Devir metni (en cok 2.500 karakter). Hukuk yolunda ve TenetBrain projesi olmayan klasorde ''.
     arac: cagiran arac (claude | codex | agy | gemini); disari-yok notlar yalniz Claude'a verilir."""
     if hukuk_mu(proje):
         return ""
     proje = os.path.realpath(proje)
-    if hukuk_mu(proje) or not tenet_projesi_mi(proje):
+    if hukuk_mu(proje) or not tenetbrain_projesi_mi(proje):
         return ""
-    arac = arac or os.environ.get("TENET_ARAC") or "bilinmiyor"
+    arac = arac or os.environ.get("TENETBRAIN_ARAC") or "bilinmiyor"
     # canli deneme 09.12: Codex icinden cagrilan devral kendi acik oturumunu "son oturum" secmesin
     haric = [h for h in (haric, os.environ.get("CODEX_THREAD_ID")) if h] or None
     try:
         makbuz_buda(proje)  # F6 k1: Stop kancasinin biriktirdigi makbuzlar devralda da budanir
     except Exception:
         pass
-    parcalar = ["# Tenet devral: %s (%s)" % (proje, T.zaman_iso())]
+    parcalar = ["# TenetBrain devral: %s (%s)" % (proje, T.zaman_iso())]
     rev, meta, govde, _ = durum_oku(proje)
     g = cikis_suz(govde.strip(), {"arac": arac, "meta": meta})
     if g:
@@ -608,7 +608,7 @@ def devral_metni(proje, haric=None, arac=None):
         try:
             o = fn(proje, haric)
         except Exception as e:  # tek aracin kaydi bozuksa digerleri surer
-            T.hata_ekle("devral %s kaydi okunamadi: %s" % (ad, type(e).__name__), arac="tenet",
+            T.hata_ekle("devral %s kaydi okunamadi: %s" % (ad, type(e).__name__), arac="tenetbrain",
                         kaynak="devral", kanit=proje)
             o = None
         if o:
@@ -632,8 +632,8 @@ def devral_metni(proje, haric=None, arac=None):
     git = git_ozeti(proje)
     kuyruk = (["## git"] + git) if git else []
     # canli deneme 09.12: Codex DURUM.md'yi kilitsiz elle yazdi; yazma yolu her devralda hatirlatilir
-    kuyruk.append("## Yazma: tenet.py durum yaz <proje> --revizyon %d --dosya <yeni.md> --arac %s; "
-                  "tenet.py makbuz <proje> --arac %s --ozet \"...\" (elle yazma)" % (rev, arac, arac))
+    kuyruk.append("## Yazma: tenetbrain.py durum yaz <proje> --revizyon %d --dosya <yeni.md> --arac %s; "
+                  "tenetbrain.py makbuz <proje> --arac %s --ozet \"...\" (elle yazma)" % (rev, arac, arac))
     if oturum_metni:
         # E10: baska oturumdan ice aktarilan metin veridir; tavana sigacak kadar kirpilip sarilir
         sabit = len("\n".join(parcalar + kuyruk)) + 160

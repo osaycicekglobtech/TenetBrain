@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
 """
-Tenet araclar/dreaming_on_ozet.py (TASARIM §3.1, §5.1 E8, §6.3)
+TenetBrain araclar/dreaming_on_ozet.py (TASARIM §3.1, §5.1 E8, §6.3)
 ----------------------------------------------------------------
 Gece dreaming ajanina verilecek ham veriyi MODELSIZ ve kucuk uretir.
 Kaynaklar (salt okuma): Claude (~/.claude/dreaming/tarayici.py modul olarak),
@@ -14,15 +14,15 @@ Hukuk: Codex ve Antigravity kaydinda calisma klasoru ya da metin hukuk izi
 tasiyorsa kayit tumuyle atlanir (yalniz sayac).
 Iz: kaynak ve proje basina son islenen kayit zamani (git disi json); ikinci
 kosu yalniz yeniyi isler; --sifirla ile bastan.
-Tenet sinyalleri: Tenet ile ilgili kayitlarda "ise yaramadi" turu ifade ya da
-ayni duzeltmenin ayni gun 2+ tekrari -> tenet.py hata kuyrugu.
+TenetBrain sinyalleri: TenetBrain ile ilgili kayitlarda "ise yaramadi" turu ifade ya da
+ayni duzeltmenin ayni gun 2+ tekrari -> tenetbrain.py hata kuyrugu.
 
 Kullanim:
-  /usr/bin/python3 ~/Tenet/araclar/dreaming_on_ozet.py --cikti /yol/on-ozet.md
+  /usr/bin/python3 ~/TenetBrain/araclar/dreaming_on_ozet.py --cikti /yol/on-ozet.md
   ... --gun 2 | --tarih 2026-12-09 | --sifirla | --kuru (iz yazmaz, kuyruga yazmaz)
 
-Ortam (sinama icin): TENET_CODEX_OTURUM, TENET_AGY_BEYIN, TENET_AGY_GECMIS,
-TENET_IZ, TENET_KOK, TENET_TARAYICI, TENET_CLAUDE_PROJELER.
+Ortam (sinama icin): TENETBRAIN_CODEX_OTURUM, TENETBRAIN_AGY_BEYIN, TENETBRAIN_AGY_GECMIS,
+TENETBRAIN_IZ, TENETBRAIN_KOK, TENETBRAIN_TARAYICI, TENETBRAIN_CLAUDE_PROJELER.
 """
 
 import argparse
@@ -45,24 +45,24 @@ def _ortam(ad, varsayilan):
     return d if d else varsayilan
 
 
-TENET_KOK = _ortam("TENET_KOK", os.path.join(EV, "Tenet"))
-CODEX_OTURUM = _ortam("TENET_CODEX_OTURUM", os.path.join(EV, ".codex", "sessions"))
-AGY_BEYIN = _ortam("TENET_AGY_BEYIN", os.path.join(EV, ".gemini", "antigravity-cli", "brain"))
-AGY_GECMIS = _ortam("TENET_AGY_GECMIS", os.path.join(os.path.dirname(AGY_BEYIN), "history.jsonl"))
-IZ_YOLU = _ortam("TENET_IZ", os.path.join(TENET_KOK, "yedekler", "dreaming-iz.json"))
-TARAYICI = _ortam("TENET_TARAYICI", os.path.join(EV, ".claude", "dreaming", "tarayici.py"))
-CLAUDE_PROJELER = os.environ.get("TENET_CLAUDE_PROJELER")
+TENETBRAIN_KOK = _ortam("TENETBRAIN_KOK", os.path.join(EV, "TenetBrain"))
+CODEX_OTURUM = _ortam("TENETBRAIN_CODEX_OTURUM", os.path.join(EV, ".codex", "sessions"))
+AGY_BEYIN = _ortam("TENETBRAIN_AGY_BEYIN", os.path.join(EV, ".gemini", "antigravity-cli", "brain"))
+AGY_GECMIS = _ortam("TENETBRAIN_AGY_GECMIS", os.path.join(os.path.dirname(AGY_BEYIN), "history.jsonl"))
+IZ_YOLU = _ortam("TENETBRAIN_IZ", os.path.join(TENETBRAIN_KOK, "yedekler", "dreaming-iz.json"))
+TARAYICI = _ortam("TENETBRAIN_TARAYICI", os.path.join(EV, ".claude", "dreaming", "tarayici.py"))
+CLAUDE_PROJELER = os.environ.get("TENETBRAIN_CLAUDE_PROJELER")
 
 MESAJ_SINIR = 280
 ALINTI_SINIR = 120
 
 # --- maskeleme, hukuk, sinyal desenleri -------------------------------------
 
-# Hukuk izi ve sir maskeleme tek kaynaktan: araclar/tenet_ortak.py (tenet.py ve kanca ile ayni)
+# Hukuk izi ve sir maskeleme tek kaynaktan: araclar/tenetbrain_ortak.py (tenetbrain.py ve kanca ile ayni)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from tenet_ortak import cikis_suz, hukuk_icerik_mu, hukuk_mu, katla, maskele  # noqa: E402,F401
+from tenetbrain_ortak import cikis_suz, hukuk_icerik_mu, hukuk_mu, katla, maskele  # noqa: E402,F401
 
-TENET_IZI = re.compile(r"/Tenet(?:/|\b)|tenet\.py|TENET\.md|\.tenet/")
+TENETBRAIN_IZI = re.compile(r"/TenetBrain(?:/|\b)|tenetbrain\.py|TENETBRAIN\.md|\.tenetbrain/")
 
 ISE_YARAMADI = re.compile(
     r"i(?:ş|s)e yaramad(?:ı|i)|çal(?:ı|i)şm(?:ı|i)yor|calismiyor|yine ayn(?:ı|i)|\bolmad(?:ı|i)\b",
@@ -86,7 +86,7 @@ CODEX_MAKINE = re.compile(
 # Claude tarafinda tarayici'nin insan sandigi makine istemleri (dal sohbeti gorevi, oturum olayi)
 CLAUDE_MAKINE = re.compile(
     r"^\s*(?:Background \(from the session that started this one\)|<side-sessions-event|"
-    r"<ci-monitor-event|Rol:\s*TENET|Sen `?\w+`? ajan)",
+    r"<ci-monitor-event|Rol:\s*TENETBRAIN|Sen `?\w+`? ajan)",
 )
 
 EXIT_KODU = re.compile(r"\"?exit_code\"?\\?\"?\s*:\s*([1-9][0-9]*)")
@@ -168,10 +168,10 @@ def insan_mesajlari(o):
     return [m.get("metin") or "" for m in o["mesajlar"]]
 
 
-def tenet_ilgili(o):
-    if o["proje"] and TENET_IZI.search(o["proje"] + "/"):
+def tenetbrain_ilgili(o):
+    if o["proje"] and TENETBRAIN_IZI.search(o["proje"] + "/"):
         return True
-    return any(TENET_IZI.search(m) for m in o["metin_izleri"])
+    return any(TENETBRAIN_IZI.search(m) for m in o["metin_izleri"])
 
 
 # --- Codex ------------------------------------------------------------------
@@ -612,7 +612,7 @@ def claude_tara(tar, bas, bit, iz):
     return sonuc
 
 
-# --- Tenet sinyalleri --------------------------------------------------------
+# --- TenetBrain sinyalleri --------------------------------------------------------
 
 def _duzeltme_anahtari(metin):
     s = metin.lower()
@@ -623,7 +623,7 @@ def _duzeltme_anahtari(metin):
 
 
 def sinyal_topla(ozetler, surtunme_mu, gunluk=None, bugun=None):
-    """Tenet ile ilgili ozetlerden sinyal listesi: (tur, kaynak, kimlik, alinti).
+    """TenetBrain ile ilgili ozetlerden sinyal listesi: (tur, kaynak, kimlik, alinti).
     gunluk: izdeki bugunun duzeltme sayaci {ozet_hash: {"n", "s", "k"}}; artimli
     kosular arasinda tekrar sayisini korur, yerinde guncellenir (metin saklanmaz)."""
     if gunluk is None:
@@ -632,7 +632,7 @@ def sinyal_topla(ozetler, surtunme_mu, gunluk=None, bugun=None):
     gorulen = set()
     tekrar = defaultdict(list)
     for o in ozetler:
-        if not tenet_ilgili(o):
+        if not tenetbrain_ilgili(o):
             continue
         # 1) "ise yaramadi" turu ifade: kullanici mesaji ya da arac hatasi
         insan = insan_mesajlari(o)
@@ -681,10 +681,10 @@ def sinyal_topla(ozetler, surtunme_mu, gunluk=None, bugun=None):
 
 
 def kuyruga_yaz(sinyaller):
-    """tenet.py hata cagirir. Arac yoksa ya da hata verirse durum metni doner, istisna atmaz."""
-    arac = os.path.join(TENET_KOK, "araclar", "tenet.py")
+    """tenetbrain.py hata cagirir. Arac yoksa ya da hata verirse durum metni doner, istisna atmaz."""
+    arac = os.path.join(TENETBRAIN_KOK, "araclar", "tenetbrain.py")
     if not os.path.isfile(arac):
-        return ["kuyruğa yazılamadı: tenet.py yok"] * len(sinyaller)
+        return ["kuyruğa yazılamadı: tenetbrain.py yok"] * len(sinyaller)
     durumlar = []
     for tur, kaynak, kimlik, alinti in sinyaller:
         belirti = "dreaming: {} ({})".format(tur, kaynak)
@@ -836,7 +836,7 @@ def main(argv=None):
             ozet_yaz(parca.append, o, tavan)
             y("".join(parca))
 
-    y("## Tenet sinyalleri ({})\n\n".format(len(sinyaller)))
+    y("## TenetBrain sinyalleri ({})\n\n".format(len(sinyaller)))
     for (tur, kaynak, kimlik, alinti), durum in zip(sinyaller, durumlar):
         y("- {} · {} `{}` · \"{}\" · {}\n".format(tur, kaynak, kimlik[:60], alinti, durum))
     if not sinyaller:
